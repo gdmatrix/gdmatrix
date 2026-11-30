@@ -9,7 +9,7 @@
                 xmlns:gdm="http://gdmatrix.org/faces">
   <h:panelGroup id="config_sb" layout="block" 
                 class="config_panel dialog_panel header_sheet" >
-    <div class="ui-widget flex flex-column w-full h-full">
+    <div class="ui-widget flex w-full h-full">
       <p:outputPanel class="sheet_body overflow-auto flex-grow-1">
         <div class="sheet_columns">
 
@@ -61,8 +61,7 @@
                 <p:ajax oncomplete="PrimeFaces.changeTheme(PF('themeSelector').inputs.filter(':checked').val());" />
                 <f:selectItems value="#{userSessionBean.primefacesThemeSelectItems}" />
               </p:selectOneRadio>
-              <!-- Theme cards: the label points to the radio clone, so the
-                   widget handles the click and updates the real input -->
+              <!-- Theme cards: the label points to the radio clone, so the widget handles the click and updates the real input -->
               <div class="theme_cards">
                 <c:forEach items="#{userSessionBean.primefacesThemeSelectItems}" var="theme" varStatus="loop">
                   <label class="theme_card" for="mainform:theme_selector:#{loop.index}_clone">
@@ -86,6 +85,12 @@
           </div>
         </div>
       </p:outputPanel>
+      <!-- image column: (megaConfigImage, inherited) -->
+      <div class="sheet_feature" aria-hidden="true">
+        <ui:fragment rendered="#{not empty userSessionBean.selectedMenuItem.properties.megaConfigImage}">
+          <img src="#{userSessionBean.selectedMenuItem.properties.megaConfigImage}" alt="" />
+        </ui:fragment>
+      </div>
     </div>
   </h:panelGroup>
 </ui:composition>

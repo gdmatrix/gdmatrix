@@ -196,7 +196,8 @@
 /* PAGE LAYOUT */
 /* ======================================================================== */
 
-/* Page geometry: on body, it depends on the assistant state. */
+/* Base font (overrides the topframe.css) and page geometry
+   (on body, it depends on the assistant state). */
 body
 {
   --assistant-space: var(--layout-assistant-width);
@@ -204,6 +205,7 @@ body
   --page-width: min(100vw, var(--page-max-width));
   --page-offset: max(0px, calc((100vw - var(--page-max-width)) / 2));
   --content-offset: var(--page-offset);
+  font-family: var(--font-family);
 }
 
 /* Header band. Header.xhtml publishes its height in --header-height. */
@@ -326,7 +328,7 @@ body.page-full .content_assistant
 .nav_path
 {
   color: var(--text-color);
-  font-family: var(--font-family);
+  /*font-family: var(--font-family);*/
   font-weight: normal;
   text-align: left;
   display: inline; /* side menu button after the last arrow */
@@ -886,7 +888,7 @@ body.page-full.side-off .side_menu_container
 .assistant_panel
 {
   font-size: var(--font-size-base);
-  font-family: var(--font-family);
+  /*font-family: var(--font-family);*/
   width: var(--assistant-width);
   min-width: var(--assistant-width);
   max-width: 100%;
@@ -1814,7 +1816,8 @@ body.asst-off .assistant_panel
   transition: width var(--mega-open-duration) ease-out;
 }
 
-.mega_feature img
+.mega_feature img,
+.sheet_feature img
 {
   position: absolute;
   inset: 0;
@@ -1946,6 +1949,17 @@ body.asst-off .assistant_panel
   color: var(--menuitem-selected-color) !important;
 }
 
+/* image column of the panels: the last third of the card, like the photo of
+   the sheet; without image, the dark corporate colour */
+.sheet_feature
+{
+  position: relative;
+  flex: 0 0 calc(100% / 3);
+  overflow: hidden;
+  border-radius: 0 0 var(--header-radius) 0;
+  background-color: var(--primary-700);
+}
+
 /* content of the panels - two columns with a separator*/
 .header_sheet
 {
@@ -1954,6 +1968,7 @@ body.asst-off .assistant_panel
 
 .sheet_body
 {
+  min-width: 0; /* next to the image column: it can shrink */
   padding: 2rem 2.5rem;
 }
 
@@ -1990,6 +2005,11 @@ body.asst-off .assistant_panel
     padding-left: 0;
     padding-top: 1.5rem;
   }
+
+  .sheet_feature
+  {
+    display: none;
+  }
 }
 
 .sheet_title
@@ -2025,7 +2045,7 @@ body.asst-off .assistant_panel
 .login_methods
 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: minmax(0, 1fr); /* one method per row */
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
@@ -2033,15 +2053,13 @@ body.asst-off .assistant_panel
 .login_method
 {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 2rem 0.5rem;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--radius-item);
   background-color: var(--primary-tint);
   font-size: var(--font-size-base);
   font-weight: 600;
-  text-align: center;
 }
 
 .login_method > i

@@ -9,7 +9,7 @@
                 xmlns:gdm="http://gdmatrix.org/faces">
   <h:panelGroup id="login_sb" layout="block"
                 class="login_panel dialog_panel header_sheet">
-    <div class="ui-widget flex flex-column w-full h-full">
+    <div class="ui-widget flex w-full h-full">
       <p:outputPanel class="sheet_body overflow-auto flex-grow-1">
         <!-- Without user session -->
         <ui:fragment rendered="#{userSessionBean.anonymousUser}">
@@ -124,6 +124,12 @@
           </div>
         </ui:fragment>
       </p:outputPanel>
+      <!-- image column: (megaLoginImage, inherited) -->
+      <div class="sheet_feature" aria-hidden="true">
+        <ui:fragment rendered="#{not empty userSessionBean.selectedMenuItem.properties.megaLoginImage}">
+          <img src="#{userSessionBean.selectedMenuItem.properties.megaLoginImage}" alt="" />
+        </ui:fragment>
+      </div>
     </div>
   </h:panelGroup>
 </ui:composition>
