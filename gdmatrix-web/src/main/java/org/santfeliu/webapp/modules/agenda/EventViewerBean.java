@@ -32,6 +32,8 @@ package org.santfeliu.webapp.modules.agenda;
 
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -199,7 +201,32 @@ public class EventViewerBean extends WebBean implements Serializable
     }
 
     return result;
+  }
+
+  public LocalDateTime getStartLocalDate()
+  {
+    if (event == null)
+      return null;
+    
+    return getLocalDate(event.getStartDateTime());
+  }
+  
+  public LocalDateTime getEndLocalDate()
+  {
+    if (event == null)
+      return null;
+    
+    return getLocalDate(event.getEndDateTime());
   }  
+  
+  private LocalDateTime getLocalDate(String dateTime)
+  {
+    if (dateTime == null)
+      return null;
+    
+    DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    return LocalDateTime.parse(dateTime, format);    
+  }
   
   public String getDocumentURL(Document document)
   {

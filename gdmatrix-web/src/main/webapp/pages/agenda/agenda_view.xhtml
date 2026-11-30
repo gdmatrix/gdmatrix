@@ -26,6 +26,7 @@
       </p:ajaxStatus>          
     </div>
     
+    <!-- Header document -->
     <h:panelGroup class="agenda-header-document" layout="block"
                   rendered="#{agendaViewBean.headerURL != null}">
       <sf:browser url="#{agendaViewBean.headerURL}"
@@ -70,9 +71,8 @@
           <p:datePicker id="startDate" 
                         value="#{agendaViewBean.filterStartDate}" 
                         pattern="dd/MM/yyyy" 
-                        showIcon="false" 
-                        placeholder="dd/mm/aaaa"
-                        styleClass="clean-input" />
+                        showIcon="true" 
+                        placeholder="dd/mm/aaaa" />
         </div>
 
         <!-- Theme Filter -->
@@ -80,7 +80,6 @@
           <label for="themeSelect" class="filter-label">#{agendaBundle.agendaView_theme}</label>
           <p:selectOneMenu id="themeSelect" 
                            value="#{agendaViewBean.selectedTheme}" 
-                           styleClass="clean-select"
                            autoWidth="false">
             <f:selectItem itemLabel="#{agendaBundle.agendaView_allThemes}" itemValue="" />
             
@@ -97,7 +96,6 @@
           <label for="locationInput" class="filter-label">#{agendaBundle.agendaView_location}</label>
           <p:selectOneMenu id="locationSelect" 
                            value="#{agendaViewBean.selectedLocation}" 
-                           styleClass="clean-select"
                            autoWidth="false">
             
             <f:selectItem itemLabel="#{agendaBundle.agendaView_allLocations}" itemValue="" />
@@ -115,19 +113,19 @@
           
           <p:commandButton value="#{agendaBundle.agendaView_clean}" 
                            action="#{agendaViewBean.clearFilters()}" 
-                           update="filter-form-container agenda-events-wrapper" process="@this"
-                           styleClass="btn-clean-secondary" />
+                           update="filter-form-container agenda-events-wrapper nameInput" process="@this"
+                           resetValues="true" />
           <p:commandButton value="#{agendaBundle.agendaView_search}" 
                            action="#{agendaViewBean.search()}" 
                            update="agenda-events-wrapper" process="filter-form-container nameInput" 
-                           styleClass="btn-clean-primary" />
+                            />
         </div>
 
       </h:panelGroup>
     </details>  
     
     <!-- Dynamic Wrapper for Events List / Grouped View -->
-    <h:panelGroup id="agenda-events-wrapper" layout="block">   
+    <h:panelGroup id="agenda-events-wrapper" layout="block" class="agenda-events-wrapper">   
 
       <h:panelGroup rendered="#{agendaViewBean.groupedByMonth}">
         <p:dataTable value="#{agendaViewBean.rows}" 
@@ -241,6 +239,7 @@
 
     </h:panelGroup>
     
+    <!-- Footer document -->
     <h:panelGroup class="agenda-footer-document" 
                   rendered="#{agendaViewBean.footerURL != null}">
       <sf:browser url="#{agendaViewBean.footerURL}"

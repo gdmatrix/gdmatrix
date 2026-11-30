@@ -42,9 +42,11 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.RequestScoped;
+import javax.faces.context.FacesContext;
 import javax.faces.model.SelectItem;
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang.StringUtils;
 import org.matrix.agenda.EventFilter;
 import org.matrix.agenda.EventPlaceView;
@@ -232,6 +234,16 @@ public class AgendaViewBean extends WebBean implements Serializable
   @CMSAction
   public String show()
   {
+    HttpServletRequest request = (HttpServletRequest)FacesContext.
+      getCurrentInstance().getExternalContext().getRequest();
+    if ("GET".equals(request.getMethod()))
+    {   
+      String eventId = request.getParameter(EventViewerBean.EVENTID_PARAMETER);
+      if (eventId != null)
+      {
+        return eventViewerBean.show();
+      }
+    }
     eventViewerBean.setEvent(null);
     basicSearchHelper.search();
     String template = UserSessionBean.getCurrentInstance().getTemplate();

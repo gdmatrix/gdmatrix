@@ -6,25 +6,47 @@
                 xmlns:pe="http://primefaces.org/ui/extensions"
                 xmlns:sf="http://faces.santfeliu.org"
                 xmlns:gdm="http://gdmatrix.org/faces">
-
+  
+  <h:outputStylesheet library="css" name="web/agenda.css" />
 
   <ui:fragment rendered="#{eventViewerBean.event != null}"> 
-
-    <p:outputPanel id="event-panel" styleClass="event_body w-full p-4" style="max-width: 800px;color:var(--text-color)">  
-
-      <h2 style="color:var(--primary-color)">#{eventViewerBean.event.summary}</h2>
-
-      <div class="flex justify-content-end p-2">
-        <time>#{eventViewerBean.dates}</time>
+    
+    <div id="event-panel" class="event-body">  
+      <div id="event-top" class="event-top"> 
+        <div class="event-date" aria-hidden="true">
+          <span class="date-day">
+            <h:outputText value="#{eventViewerBean.startLocalDate}">
+              <f:convertDateTime type="localDate" pattern="d" />
+            </h:outputText>
+          </span>
+          <span class="date-month">
+            <h:outputText value="#{eventViewerBean.startLocalDate}">
+              <f:convertDateTime type="localDate" pattern="MMM" locale="ca" />
+            </h:outputText>
+          </span>
+          <span class="date-year">
+            <h:outputText value="#{eventViewerBean.startLocalDate}">
+              <f:convertDateTime type="localDate" pattern="yyyy" locale="ca" />
+            </h:outputText>
+          </span>            
+        </div>
+        
+        <div class="event-meta">
+          <p:tag styleClass="card-category" value="#{eventViewerBean.eventType}"></p:tag>
+          
+          <time><i class="pi pi-clock px-2" aria-hidden="true"></i>
+            <h:outputText value="#{eventViewerBean.startLocalDate}">
+              <f:convertDateTime type="localDate" pattern="HH:mm" locale="ca" />
+            </h:outputText>          
+          </time>
+          
+          <address>
+            <i class="pi pi-map-marker px-2" aria-hidden="true"></i>#{eventViewerBean.places[0].description}
+          </address>
+        </div>    
       </div>
 
-      <div class="flex justify-content-end p-2">
-        <address>#{eventViewerBean.places[0].description}</address>
-      </div>
-
-      <div class="flex justify-content-end p-2">
-        <p:tag styleClass="" value="#{eventViewerBean.eventType}"></p:tag>
-      </div>      
+      <h1 styleClass="event-title">#{eventViewerBean.event.summary}</h1>
 
       <ui:fragment rendered="#{eventViewerBean.imageContentId != null}">
         <figure>
@@ -49,7 +71,7 @@
       </ui:repeat>
       </ul>
       
-    </p:outputPanel>
+    </div>
 
     <gdm:saveBean value="eventViewerBean" /> 
 
