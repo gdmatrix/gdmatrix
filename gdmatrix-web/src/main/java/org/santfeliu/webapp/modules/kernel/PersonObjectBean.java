@@ -204,5 +204,12 @@ public class PersonObjectBean extends ObjectBean
     UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
     return userSessionBean.isUserInRole(KERNEL_ADVANCED_ROLE);
   }
+  
+  public boolean isCreatorUser()
+  {
+    UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
+    return person != null && person.getCreationUserId() != null
+      && person.getCreationUserId().equals(userSessionBean.getUserId());
+  } 
         
 }

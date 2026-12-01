@@ -26,7 +26,8 @@
     <p:column headerText="#{kernelBundle.person_name}" styleClass="col-8">
       <h:outputText value="#{row.fullName}" />
     </p:column>
-    <p:column headerText="#{kernelBundle.person_nif}" styleClass="col-1">
+    <p:column headerText="#{kernelBundle.person_nif}" styleClass="col-1" 
+              rendered="#{personObjectBean.isAdvancedUser()}">
       <h:outputText value="#{row.nif}" />
     </p:column>
     <p:column styleClass="text-right white-space-nowrap">
