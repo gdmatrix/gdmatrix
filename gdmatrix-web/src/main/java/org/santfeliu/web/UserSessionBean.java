@@ -93,6 +93,7 @@ public final class UserSessionBean extends FacesBean implements Serializable
   public static final String SECTION = "section";
   public static final String THEME = "theme";
   public static final String PRIMEFACES_THEME = "primefacesTheme";
+  public static final String WEB_NAME = "webName";
 
   public static final String LANGUAGE = "language";
   public static final String NODE_CSS = "nodeCSS";
@@ -143,10 +144,10 @@ public final class UserSessionBean extends FacesBean implements Serializable
   private String lastPageLanguage;
   private String theme = DEFAULT_THEME;
   private String pfTheme = DEFAULT_PRIMEFACES_THEME;
-  private String fontSize;
   private String browserType;
   private String loginMethod;
   private String logoutAction;
+  private Map<String, String> fontSizes = new HashMap<>(); // by webName (null = no web)
 
   private Locale viewLocale;
 
@@ -1445,19 +1446,40 @@ public final class UserSessionBean extends FacesBean implements Serializable
     return currentTheme;
   }
 
+  // name of the web (CMS node property).
+  public String getWebName()
+  {
+    String webName = getSelectedMenuItem().getProperty(WEB_NAME);
+    return webName == null || webName.isEmpty() ? null : webName;
+  }
+
   public void setFontSize(String fontSize)
   {
-    this.fontSize = fontSize;
+    fontSizes.put(getWebName(), fontSize);
   }
 
   public String getFontSize()
   {
-    return fontSize;
+    String webName = getWebName();
+    if (!fontSizes.containsKey(webName)) //first time in the actual web
+    {
+      String fontSize = null;
+      if (webName != null && userPreferences != null)
+      {
+        try
+        {
+          fontSize = userPreferences.getFontSize(webName);
+        }
+        catch (Exception ex) { } // no fontSize saved
+      }
+      fontSizes.put(webName, fontSize);
+    }
+    return fontSizes.get(webName);
   }
 
   public void updateFontSize()
   {
-    fontSize = getExternalContext().getRequestParameterMap().get("fontSize");
+    setFontSize(getExternalContext().getRequestParameterMap().get("fontSize"));
   }
 
   //Action executed from showObject command in common_script.js
@@ -1800,11 +1822,16 @@ public final class UserSessionBean extends FacesBean implements Serializable
     }
     catch (Exception ex) { } // no primefaces theme defined
 
-    try
+    // saved sizes replace those of the session; webs without one keep theirs
+    for (Map.Entry<String, String> entry : fontSizes.entrySet())
     {
-      setFontSize(userPreferences.getFontSize());
+      if (entry.getKey() == null) continue; // no webName
+      try
+      {
+        entry.setValue(userPreferences.getFontSize(entry.getKey()));
+      }
+      catch (Exception ex) { } // no font size saved for this web
     }
-    catch (Exception ex) { } // no font size defined
   }
 
   private String getLocaleDescription(Locale locale)
@@ -1864,6 +1891,7 @@ public final class UserSessionBean extends FacesBean implements Serializable
     lastPageLanguage = (String)in.readObject();
     workspaceId = (String)in.readObject();
     selectedMid = (String)in.readObject(); // lazy loading
+    fontSizes = new HashMap<>();
   }
 
 

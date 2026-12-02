@@ -8,6 +8,12 @@
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns:gdm="http://gdmatrix.org/faces">
   <!-- header -->
+  <script>
+    if ("#{userSessionBean.fontSize}")
+    {
+      document.documentElement.style.setProperty("--font-size", "#{userSessionBean.fontSize}px");
+    }
+  </script>
   <div class="app_header">
     <!-- three zones: brand, main menu and toolbar -->
     <h:panelGroup id="menubar" layout="block" class="app_menubar">
@@ -432,10 +438,6 @@
         }
         
         window.addEventListener("load", () => {
-          // empty: the --font-size of template.css
-          var fontSize = "#{userSessionBean.fontSize}";
-          if (fontSize) updateFontSize(fontSize);
-
           // Initial state
           if (getAssistantChoice() === "off") document.body.classList.add("asst-off");
           sizeAssistantForPage();

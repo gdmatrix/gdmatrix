@@ -148,9 +148,15 @@ public class UserPreferences implements Serializable
     return getPreference(PRIMEFACES_THEME_PROPERTY);
   }
 
-  public String getFontSize() throws Exception
+  // one font size per web (webName property of the node)
+  public static String getFontSizeProperty(String webName)
   {
-    return getPreference(FONT_SIZE_PROPERTY);
+    return webName + "." + FONT_SIZE_PROPERTY;
+  }
+
+  public String getFontSize(String webName) throws Exception
+  {
+    return getPreference(getFontSizeProperty(webName));
   }
 
   public String getRecentPagesSize() throws Exception

@@ -319,10 +319,11 @@ public class TemplateBean extends WebBean implements Serializable
       userPreferences.storePreference(UserPreferences.PRIMEFACES_THEME_PROPERTY,
         userSessionBean.getPrimefacesTheme(), false);
       String fontSize = userSessionBean.getFontSize();
-      if (fontSize != null)
+      String webName = userSessionBean.getWebName();
+      if (fontSize != null && webName != null) // saved per web only
       {
-        userPreferences.storePreference(UserPreferences.FONT_SIZE_PROPERTY,
-          fontSize, false);
+        userPreferences.storePreference(
+          UserPreferences.getFontSizeProperty(webName), fontSize, false);
       }
 
       growl("PREFERENCES_SAVED");
