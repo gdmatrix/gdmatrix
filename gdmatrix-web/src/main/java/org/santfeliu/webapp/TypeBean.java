@@ -220,7 +220,7 @@ public abstract class TypeBean<T, F> extends WebBean
     {
       String filterText = query.substring(1).toLowerCase();
       items.removeIf(item -> !item.getLabel().toLowerCase()
-        .startsWith(filterText));
+        .contains(filterText));
     }     
 
     if (sorted)
