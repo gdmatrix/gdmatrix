@@ -55,8 +55,9 @@
             <f:facet name="data">
               <ui:fragment rendered="#{item.rendered}">
                 <div class="menuitem">
-                  <!-- node with children: a single button that only opens the submenu -->
-                  <ui:fragment rendered="#{not item.leaf}">
+                  <!-- node with rendered children: a single button that only opens the submenu -->
+<!--                  <ui:fragment rendered="#{not item.leaf}">-->
+                  <ui:fragment rendered="#{item.anyRenderedChildren}">
                     <a href="#" class="entry toggle ui-commandlink ui-widget" role="button">
                       <ui:fragment rendered="#{item.directProperties.icon != null}">
                         <i class="ui-icon #{item.directProperties.icon} mr-1" />
@@ -90,7 +91,8 @@
                 </div>
 
                 <!-- sheet with the children of level 1: section head + photo -->
-                <ui:fragment rendered="#{not item.leaf and item.parent.mid == userSessionBean.selectedMenuItem.path[1]}">
+<!--                <ui:fragment rendered="#{not item.leaf and item.parent.mid == userSessionBean.selectedMenuItem.path[1]}">-->
+                <ui:fragment rendered="#{item.parent.mid == userSessionBean.selectedMenuItem.path[1] and item.anyRenderedChildren}">
                   <!-- section head: a link to the level 1 node -->
                   <div class="mega_section_head">
                     <p:commandLink action="#{templateBean.show(item.mid)}"
@@ -134,7 +136,8 @@
                 </ui:fragment>
 
                 <!-- column 2 - head of the level 3 list of a level 2 item with children, with a link to the level 2 node -->
-                <ui:fragment rendered="#{not item.leaf and item.parent.parent.mid == userSessionBean.selectedMenuItem.path[1]}">
+<!--                <ui:fragment rendered="#{not item.leaf and item.parent.parent.mid == userSessionBean.selectedMenuItem.path[1]}">-->
+                <ui:fragment rendered="#{item.parent.parent.mid == userSessionBean.selectedMenuItem.path[1] and item.anyRenderedChildren}">
                   <div class="mega_column_head">
                     <p:commandLink action="#{templateBean.show(item.mid)}"
                                    rendered="#{item.action != 'url'}"
