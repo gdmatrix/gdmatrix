@@ -9,31 +9,37 @@
 
   <h:outputStylesheet library="css" name="web/news.css" />
 
-  <p:messages showSummary="true" styleClass="messages" 
+  <p:messages showSummary="true" styleClass="messages"
               showIcon="true" closable="false" forIgnores="growl">
     <p:autoUpdate />
   </p:messages>
 
-  <ui:fragment rendered="#{newViewerBean.newObject != null}"> 
+  <ui:fragment rendered="#{newViewerBean.newObject != null}">
 
     <p:outputPanel id="new-panel" styleClass="new-panel">
 
-      <h2 class="new-heading">
-        <sf:outputText value="#{newViewerBean.newObject.headline}"
-             translator="#{userSessionBean.translator}"
-             translationGroup="#{userSessionBean.translationGroup}" />
-      </h2>
-      <div class="new-date">
-        #{newViewerBean.startDate}
-      </div>
+      <div class="new-header">
+        <div class="new-meta">
+          <span class="new-date">#{newViewerBean.startDate}</span>
+          <h:panelGroup rendered="#{newViewerBean.readingCountRender}"
+                        styleClass="reading-count">
+            <h:outputText value="#{newsBundle.new_details_readings}: " />
+            <h:outputText value="#{newViewerBean.readingCount}" />
+          </h:panelGroup>
+          <p:button title="#{objectBundle.edit}"
+                    href="/editors/news/#{newViewerBean.newObject.newId}"
+                    styleClass="button-edit rounded-button ui-button-flat"
+                    icon="pi pi-pencil"
+                    target="_blank"
+                    rendered="#{newViewerBean.editLinkRender}" />
+        </div>
 
-      <p:outputPanel rendered="#{newViewerBean.readingCountRender}"
-                     styleClass="reading-count">
-        <h:panelGroup>
-          <h:outputText value="#{newsBundle.new_details_readings}: " />
-          <h:outputText value="#{newViewerBean.readingCount}" />
-        </h:panelGroup>
-      </p:outputPanel>
+        <h2 class="new-heading">
+          <sf:outputText value="#{newViewerBean.newObject.headline}"
+               translator="#{userSessionBean.translator}"
+               translationGroup="#{userSessionBean.translationGroup}" />
+        </h2>
+      </div>
 
       <ui:fragment rendered="#{newViewerBean.imageContentId != null}">
        <img src="/imgscale/#{newViewerBean.imageContentId}?width=800&amp;crop=auto" 
@@ -44,28 +50,27 @@
                      translator="#{userSessionBean.translator}"
                      translationGroup="#{userSessionBean.translationGroup}"
                      styleClass="new-text" />
-      
+
       <p:outputPanel rendered="#{newViewerBean.documentListRender}"
                      styleClass="new-panel-documents">
 
-        <h:outputText value="#{newsBundle.new_details_relatedDocuments}:"
+        <h:outputText value="#{newsBundle.new_details_relatedDocuments}"
                       styleClass="header" />
         <ul>
           <ui:repeat var="row" value="#{newViewerBean.documentList}">
             <li class="new-document">
-              <h:panelGroup>
-                <i class="#{documentTypeBean.getContentIcon(row.getMimeType())} new-document-icon"  />
-                <a href="#{newViewerBean.documentUrl}"
-                   class="new-document-link" target="_blank"
-                   aria-label="#{newViewerBean.documentAriaLabel}">
-                  <h:outputText id="documentListTitle" value="#{row.title}" />
-                </a>
-              </h:panelGroup>
+              <a href="#{newViewerBean.documentUrl}"
+                 class="new-document-link" target="_blank"
+                 aria-label="#{newViewerBean.documentAriaLabel}">
+                <i class="#{documentTypeBean.getContentIcon(row.getMimeType())} new-document-icon"
+                   aria-hidden="true" />
+                <h:outputText id="documentListTitle" value="#{row.title}" />
+              </a>
             </li>
           </ui:repeat>
         </ul>
       </p:outputPanel>
-    
+
       <p:outputPanel rendered="#{newViewerBean.shareLinksHelper.sharingEnabled}" 
                      styleClass="share-panel">
         <h:panelGroup>
@@ -77,7 +82,7 @@
               <li class="share-item">
                 <p:button href="#{item.shareURL}"
                    target="_blank"
-                   styleClass="button-share"
+                   styleClass="button-share rounded-button ui-button-flat"
                    icon="#{item.pfIconClass}"
                    title="#{item.description}"
                    alt="#{item.description}" />
@@ -87,26 +92,19 @@
         </h:panelGroup>
       </p:outputPanel>
 
-      <p:button title="#{objectBundle.edit}"
-                href="/editors/news/#{newViewerBean.newObject.newId}"
-                styleClass="button-edit"
-                icon="pi pi-pencil"
-                target="_blank"
-                rendered="#{newViewerBean.editLinkRender}" />
-
     </p:outputPanel>
 
-    <gdm:saveBean value="newViewerBean" /> 
+    <gdm:saveBean value="newViewerBean" />
 
     <script>
       controlNavigationHistory({
         url : "/web/#{userSessionBean.selectedMenuItem.mid}?newid=#{newViewerBean.newObject.newId}",
         title : "#{userSessionBean.selectedMenuItem.label}"
       });
-      
+
       document.querySelector(".content_footer").scrollTo(0,0);
     </script>
 
   </ui:fragment>
-  
+
 </ui:composition>

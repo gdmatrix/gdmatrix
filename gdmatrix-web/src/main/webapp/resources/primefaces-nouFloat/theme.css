@@ -401,7 +401,7 @@ body .ui-button.ui-button-text-icon-right .ui-icon{
 }
 body .ui-button.ui-button-icon-only{
   width:2.357rem;
-  aspect-ratio:1
+  height: 2.357rem;  
 }
 body .ui-button.ui-button-icon-only .ui-button-text{
   padding:0 /* else taller than wide */
