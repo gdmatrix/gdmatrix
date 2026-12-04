@@ -30,9 +30,7 @@
  */
 package org.santfeliu.webapp.data;
 
-import java.text.SimpleDateFormat;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import org.apache.commons.lang.StringUtils;
 import org.matrix.dic.Property;
@@ -175,15 +173,6 @@ public class CaseQuery extends DataQuery<Case>
   }
   public List<Case> execute(boolean runAsAdmin)
   {          
-    //Set default filters
-    String now = new SimpleDateFormat("yyyyMMdd").format(new Date());
-    if (filter.getFromDate() == null)
-      filter.setFromDate(now);
-    if (filter.getToDate() == null)
-      filter.setToDate(now);
-    if (filter.getDateComparator() == null)
-      filter.setDateComparator("3");
-    
     String userId = runAsAdmin ? 
       MatrixConfig.getProperty("adminCredentials.userId") : 
       credentials.getUserId();
