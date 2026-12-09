@@ -72,6 +72,8 @@ public class AssistantBean extends WebBean implements Serializable
   public static final String READ_ROLEID_METADATA = "readRole";
   public static final String WRITE_ROLEID_METADATA = "writeRole";
 
+  public static final String MESSAGES_CLIENT_ID = "assistant"; // shown by the p:messages for="assistant"
+
   String view = "threads"; // threads || assistant
   Assistant assistant;
   boolean dialogVisible;
@@ -478,5 +480,11 @@ public class AssistantBean extends WebBean implements Serializable
   boolean isActiveBackend(String url)
   {
     return backendChekerBean.isActive(url);
+  }
+
+  @Override
+  protected String getMessagesClientId()
+  {
+    return MESSAGES_CLIENT_ID;
   }
 }

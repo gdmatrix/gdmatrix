@@ -698,4 +698,10 @@ public class ThreadsBean extends WebBean implements Serializable
     }
     queue.push(Map.of("type", "ERROR", "text", t.toString()));
   }
+
+  @Override
+  protected String getMessagesClientId()
+  {
+    return AssistantBean.MESSAGES_CLIENT_ID;
+  }
 }

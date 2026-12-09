@@ -228,7 +228,9 @@ public abstract class FacesBean
       summary = messageId;
       detail = null;
     }
-    FacesUtils.addMessage(summary, detail, params, severity);
+    getFacesContext().addMessage(getMessagesClientId(),
+      FacesUtils.createFacesMessage(summary, detail, getLocale(), params,
+        severity));
   }
 
   /**
@@ -240,7 +242,7 @@ public abstract class FacesBean
    */
   protected void message(String messageId, FacesMessage.Severity severity)
   {
-    FacesUtils.addMessage(messageId, null, severity);
+    addMessage(messageId, null, severity);
   }
 
   /**
@@ -251,12 +253,12 @@ public abstract class FacesBean
    */
   protected void info(String messageId)
   {
-    FacesUtils.addMessage(messageId, null, FacesMessage.SEVERITY_INFO);
+    addMessage(messageId, null, FacesMessage.SEVERITY_INFO);
   }
 
   protected void info(String messageId, Object[] params)
   {
-    FacesUtils.addMessage(messageId, params, FacesMessage.SEVERITY_INFO);
+    addMessage(messageId, params, FacesMessage.SEVERITY_INFO);
   }
 
   /**
@@ -280,12 +282,12 @@ public abstract class FacesBean
    */
   protected void warn(String messageId)
   {
-    FacesUtils.addMessage(messageId, null, FacesMessage.SEVERITY_WARN);
+    addMessage(messageId, null, FacesMessage.SEVERITY_WARN);
   }
 
   protected void warn(String messageId, Object[] params)
   {
-    FacesUtils.addMessage(messageId, params, FacesMessage.SEVERITY_WARN);
+    addMessage(messageId, params, FacesMessage.SEVERITY_WARN);
   }
 
   /**
@@ -309,17 +311,17 @@ public abstract class FacesBean
    */
   protected void error(String messageId)
   {
-    FacesUtils.addMessage(messageId, null, FacesMessage.SEVERITY_ERROR);
+    addMessage(messageId, null, FacesMessage.SEVERITY_ERROR);
   }
 
   protected void error(String messageId, Object[] params)
   {
-    FacesUtils.addMessage(messageId, params, FacesMessage.SEVERITY_ERROR);
+    addMessage(messageId, params, FacesMessage.SEVERITY_ERROR);
   }
 
   protected void error(String messageId, String detail)
   {
-    FacesUtils.addMessage(messageId, new Object[]{detail},
+    addMessage(messageId, new Object[]{detail},
       FacesMessage.SEVERITY_ERROR);
   }
 
@@ -329,7 +331,8 @@ public abstract class FacesBean
     if (!details.isEmpty())
       error(details);
     else
-      FacesUtils.addMessage(ex);
+      getFacesContext().addMessage(getMessagesClientId(),
+        FacesUtils.getFacesMessage(ex));
   }
 
   protected boolean error(List<String> details)
@@ -390,7 +393,7 @@ public abstract class FacesBean
    */
   protected void fatal(String messageId)
   {
-    FacesUtils.addMessage(messageId, null, FacesMessage.SEVERITY_FATAL);
+    addMessage(messageId, null, FacesMessage.SEVERITY_FATAL);
   }
 
   /**
@@ -425,5 +428,22 @@ public abstract class FacesBean
   protected Locale getLocale()
   {
     return getFacesContext().getViewRoot().getLocale();
+  }
+
+  /**
+   * Client id of the "global" messages of this bean (null = global).
+   * p:messages shows them with for / forIgnores.
+   * @return the client id or null
+   */
+  protected String getMessagesClientId()
+  {
+    return null;
+  }
+
+  private void addMessage(String messageId, Object[] params,
+    FacesMessage.Severity severity)
+  {
+    getFacesContext().addMessage(getMessagesClientId(),
+      FacesUtils.getFacesMessage(messageId, params, severity));
   }
 }

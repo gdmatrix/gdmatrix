@@ -224,4 +224,10 @@ public class AssistantToolsBean extends WebBean implements Serializable
     editingToolName = null;
     assistantBean.setDialogVisible(false);
   }
+
+  @Override
+  protected String getMessagesClientId()
+  {
+    return AssistantBean.MESSAGES_CLIENT_ID;
+  }
 }
