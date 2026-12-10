@@ -416,12 +416,12 @@ public class DocumentViewerBean extends WebBean implements Serializable
 
   private long getPebbleRefreshTime()
   {
-    String millis = getProperty(PEBBLE_REFRESH_PROPERTY);
-    if (millis != null)
+    String seconds = getProperty(PEBBLE_REFRESH_PROPERTY);
+    if (seconds != null)
     {
       try
       {
-        return Long.parseLong(millis);
+        return Long.parseLong(seconds);
       }
       catch (Exception ex)
       {
