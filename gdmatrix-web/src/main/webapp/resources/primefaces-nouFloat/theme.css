@@ -42,6 +42,7 @@
   --fl-primary-hover:#950847;
   --fl-primary-active:var(--primary-color); /* pressed: the corporate color */
   --fl-tint:rgba(171, 10, 83, 0.07);
+  --fl-tint-solid:color-mix(in srgb, var(--primary-color) 7%, var(--surface-card)); /* the same tint, opaque: hover of buttons with a solid background */
   /* hover on neutral surfaces */
   --fl-tint-2:rgba(171, 10, 83, 0.13);
   --text-color:#1f2328;
@@ -443,7 +444,7 @@ body .ui-selectbooleanbutton .ui-icon,body .ui-selectonebutton>.ui-button .ui-ic
   color:var(--text-color-secondary)
 }
 body .ui-selectbooleanbutton.ui-state-hover,body .ui-selectonebutton>.ui-button.ui-state-hover,body .ui-selectmanybutton>.ui-button.ui-state-hover{
-  background:var(--fl-tint);
+  background:var(--fl-tint-solid);
   border-color:var(--surface-border);
   color:var(--text-color)
 }
@@ -542,7 +543,7 @@ body .ui-button.ui-button-secondary,body .ui-splitbutton.ui-button-secondary > .
   box-shadow:none;
 }
 body .ui-button.ui-button-secondary.ui-state-hover,body .ui-button.ui-button-secondary:enabled:hover,body .ui-splitbutton.ui-button-secondary > .ui-button.ui-state-hover,body .ui-splitbutton.ui-button-secondary > .ui-button:enabled:hover,body .ui-menubutton.ui-button-secondary > .ui-button.ui-state-hover,body .ui-menubutton.ui-button-secondary > .ui-button:enabled:hover{
-  background:var(--fl-tint);
+  background:var(--fl-tint-solid);
   color:var(--primary-color);
   box-shadow:none;
 }

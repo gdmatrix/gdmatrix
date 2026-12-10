@@ -401,6 +401,7 @@ function setThreadsPanelOpen(open)
 {
   document.body.classList.toggle("threads-open", open);
   document.body.classList.toggle("threads-closed", !open);
+  fitAssistantButtons(); // the threads button is shown or hidden
 }
 
 function showThreadsPanel()
@@ -501,3 +502,49 @@ function expandIfMinimized()
     changeWindowSize("half");
   }
 }
+
+// Bars marked with .fit_buttons: their .fit_text buttons show only the icon
+// (the icon button of the theme) when the bar does not fit
+var fitButtonsObserver;
+
+function fitAssistantButtons()
+{
+  for (let bar of document.querySelectorAll(".fit_buttons"))
+  {
+    const buttons = bar.querySelectorAll(".fit_text");
+    buttons.forEach(button => setIconOnly(button, false));
+    if (barOverflows(bar)) buttons.forEach(button => setIconOnly(button, true));
+  }
+}
+
+// out of its container (a floating bar grows outside it) or overflowing inside
+function barOverflows(bar)
+{
+  const outer = bar.parentElement.getBoundingClientRect();
+  const rect = bar.getBoundingClientRect();
+  return rect.left < outer.left - 1 || rect.right > outer.right + 1 ||
+    [bar, ...bar.children].some(elem => elem.scrollWidth > elem.clientWidth + 1);
+}
+
+function setIconOnly(button, iconOnly)
+{
+  button.classList.toggle("ui-button-icon-only", iconOnly);
+  button.classList.toggle("ui-button-text-icon-left", !iconOnly);
+}
+
+// measured again when their container changes its size and after each ajax
+// request (the bars are repainted)
+function observeAssistantButtons()
+{
+  if (fitButtonsObserver) fitButtonsObserver.disconnect();
+  else fitButtonsObserver = new ResizeObserver(fitAssistantButtons);
+  document.querySelectorAll(".fit_buttons").forEach(
+    bar => fitButtonsObserver.observe(bar.parentElement));
+}
+
+$(function ()
+{
+  observeAssistantButtons();
+  $(document).on("pfAjaxComplete", observeAssistantButtons);
+  if (document.fonts) document.fonts.ready.then(fitAssistantButtons);
+});

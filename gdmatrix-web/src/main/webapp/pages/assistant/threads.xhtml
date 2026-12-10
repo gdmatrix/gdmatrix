@@ -10,7 +10,7 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
 
   <div class="flex flex-column h-full">
-    <h:panelGroup layout="block" id="assistant_toolbar" styleClass="assistant_toolbar flex flex-grow-0 align-items-center">           
+    <h:panelGroup layout="block" id="assistant_toolbar" styleClass="assistant_toolbar fit_buttons flex flex-grow-0 align-items-center">           
       <div class="flex-grow-0 text-left align-items-center flex" style="color:var(--text-color)">
         <p:commandButton title="#{assistantBundle.assistants}"
                          icon="pi pi-ellipsis-v"
@@ -21,8 +21,9 @@
       </div>
       <div class="buttons flex flex-grow-1 justify-content-end gap-2">
         <p:commandButton value="#{objectBundle.setup}"
+                         title="#{objectBundle.setup}"
                          action="#{assistantBean.setView('assistant')}"
-                         icon="pi pi-cog"
+                         icon="pi pi-cog" styleClass="fit_text"
                          onclick="if (typeof setAssistantPanel === 'function') changeWindowSize('full')"
                          rendered="#{assistantBean.isAssistantEditable()}"
                          process="assistant_panel" update="assistant_panel" />
@@ -62,7 +63,7 @@
         style="color:var(--text-color)" rendered="#{not threadsBean.editionEnabled}">
 
         <h:panelGroup id="floating_bar" layout="block"
-                      styleClass="absolute top-0 right-0 p-2 mr-4 flex border-round">
+                      styleClass="fit_buttons absolute top-0 right-0 z-1 p-2 mr-4 flex border-round">
 
             <p:selectBooleanButton value="#{threadsBean.debugEnabled}" styleClass="mini white-space-nowrap"
                                    onIcon="fa fa-bug" offIcon="fa fa-bug"
@@ -85,7 +86,7 @@
                              action="#{threadsBean.createThread}"
                              icon="pi pi-plus-circle"
                              rendered="#{threadsBean.thread.isPersistent()}"
-                             styleClass="white-space-nowrap ml-2"
+                             styleClass="fit_text white-space-nowrap ml-2"
                              process="assistant_panel" update="assistant_panel assistant_history input_panel"
                              oncomplete="if (typeof forgetAssistantThread === 'function') forgetAssistantThread()" />
             
@@ -119,7 +120,7 @@
                       widgetVar="threadsPanelButton"
                       onclick="return showThreadsPanel()"
                       icon="fa fa-comment-dots"
-                      styleClass="ml-2 white-space-nowrap threads_panel_button first_time ui-button-secondary rounded-button"/>
+                      styleClass="fit_text ml-2 white-space-nowrap threads_panel_button first_time ui-button-secondary rounded-button"/>
         </h:panelGroup>
 
         <div class="message_list flex-grow-1 flex-shrink-1 overflow-y-auto overflow-x-hidden" />
