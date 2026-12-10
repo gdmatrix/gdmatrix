@@ -91,7 +91,7 @@
   --submenu-offset-x: 8px;
   --submenu-offset-y: -6px;
   --menuitem-width: 220px;
-  --menuitem-padding: 8px 10px;
+  --menuitem-padding: 0.5rem 1rem;
   --menuitem-margin: 1px;
   --menuitem-d1-background: transparent;
   --menuitem-d2-background: var(--surface-overlay);
@@ -111,7 +111,6 @@
   --mega-bar-column-gap: 4px; /* between the tabs of a row */
   --mega-bar-row-gap: 2px;    /* between the two rows of tabs */
   --mega-bar-justify: flex-start; /* tabs of a row */
-  --mega-tab-padding: 0.5rem 1rem;
   --mega-open-duration: 0.22s;    /* unfold of the sheet and width change of its photo */
   --mega-content-duration: 0.12s; /* fade of the content when opening or switching tabs */
 
@@ -748,7 +747,7 @@ body.asst-off .assistant_button .icon_off
   align-items: center;
   flex-grow: 0;
   margin-left: 8px;
-  padding: 8px;
+  padding: 0 8px; /* no vertical room: items with and without children are equally tall */
 }
 
 .main_menu .menuitem .entry .caret i
@@ -764,10 +763,8 @@ body.asst-off .assistant_button .icon_off
 {
   overflow-y: auto;
   overflow-x: hidden;
-  flex-shrink: 0;
-  align-self: flex-start;
-  margin: 0 0 var(--layout-gap) var(--layout-gap);
-  padding-top: .5rem;
+  box-sizing: border-box; /* the drawer keeps its width */
+  border: 0.5rem solid transparent; /* scrollbar inside the card */
   border-radius: var(--radius-lg);
   background-color: var(--surface-card);
   box-shadow: var(--card-shadow);
@@ -787,11 +784,8 @@ body.asst-off .assistant_button .icon_off
 
   .side_menu_container > .side_menu_panel
   {
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* as tall as its content, scroll when not fit */
     min-height: 0;
-    width: auto;
-    margin: 0;
-    align-self: stretch;
   }
 }
 
@@ -810,8 +804,7 @@ body.page-full.side-off .side_menu_container
 /* side menu */
 .side_menu > ul
 {
-  padding: 1rem;
-  padding-top: 0;
+  padding: 0 0.5rem 0.5rem;
   margin: 0;
   list-style-type: none;
 }
@@ -1326,10 +1319,18 @@ body.asst-off .assistant_panel
   color: var(--text-color);
 }
 
+/* the nav around the menu is the flex item of the card: it shrinks to it */
+:where(.menu-compact) .main_menu_panel > nav
+{
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 :where(.menu-compact) .main_menu
 {
   scrollbar-gutter: stable;
-  flex-grow: 1;
   min-height: 0; /* scrolls inside the card */
   box-sizing: border-box;
   padding: 0 0.5rem 0.75rem;
@@ -1348,11 +1349,11 @@ body.asst-off .assistant_panel
   background-color: var(--menuitem-d1-background);
 }
 
-/* tighter items than in the desktop menus (--menuitem-padding) */
+/* same items as the side menu drawer */
 :where(.menu-compact) .main_menu ul li .menuitem a
 {
   color: var(--text-color);
-  padding: 6px 10px;
+  padding: var(--menuitem-padding);
   margin: 0;
 }
 
@@ -1484,7 +1485,7 @@ body.asst-off .assistant_panel
 .main_menu.mega > ul > li > .menuitem a
 {
   white-space: nowrap;
-  padding: var(--mega-tab-padding);
+  padding: var(--menuitem-padding);
   font-size: var(--font-size-md);
 }
 
@@ -1711,7 +1712,7 @@ body.asst-off .assistant_panel
 .main_menu.mega > ul > li > ul > li > ul > li > .menuitem a
 {
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: var(--menuitem-padding);
   white-space: normal;
   font-size: var(--font-size-base);
 }

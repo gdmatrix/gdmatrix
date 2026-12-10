@@ -3789,6 +3789,10 @@ body .ui-inputgroup>.ui-button:first-child{
   border-top-left-radius:var(--fl-radius-button);
   border-bottom-left-radius:var(--fl-radius-button)
 }
+/* icon-only buttons in a group take the height of the field */
+body .ui-inputgroup>.ui-button.ui-button-icon-only{
+  height:auto
+}
 body .ui-inputgroup>.ui-widget.ui-state-focus,body .ui-inputgroup>.ui-float-label>.ui-widget.ui-state-focus{
   z-index:1
 }
