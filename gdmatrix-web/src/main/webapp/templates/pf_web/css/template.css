@@ -93,7 +93,6 @@
   --menuitem-width: 220px;
   --menuitem-padding: 0.5rem 1rem;
   --menuitem-margin: 1px;
-  --menuitem-d1-background: transparent;
   --menuitem-d2-background: var(--surface-overlay);
   --menuitem-d3-background: var(--surface-overlay);
   --menuitem-hover-background: var(--primary-tint);
@@ -819,7 +818,10 @@ body.page-full.side-off .side_menu_container
 {
   padding: 0;
   list-style-type: none;
-  padding-left: 16px;
+  /* guide line that shows the depth, under the start of the parent text */
+  margin-left: 1rem;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--surface-border);
 }
 
 .side_menu li a
@@ -828,7 +830,7 @@ body.page-full.side-off .side_menu_container
   padding: var(--menuitem-padding);
   display: flex;
   gap: 4px;
-  align-items: start;
+  align-items: center;
   border-radius: var(--radius-item);
 }
 
@@ -839,28 +841,26 @@ body.page-full.side-off .side_menu_container
   text-decoration: none;
 }
 
-.side_menu li li a
+/* open branch: level 1 as the open tab of the main menu, deeper ones in bold */
+.side_menu > ul > li.open.has-children > a
 {
-  border-left: 1px solid transparent; /* guide line of the sublevels: off, keeps the room */
-}
-
-.side_menu li.has-children > a
-{
-  background-color: var(--menuitem-d1-background);
+  background-color: var(--menuitem-selected-background) !important;
+  color: var(--menuitem-selected-color);
   font-weight: 600;
 }
 
-.side_menu li a.current
+.side_menu li li.open.has-children > a
 {
-  color: var(--primary-color);
+  font-weight: 600;
 }
 
-.side_menu li a i
+.side_menu li a .caret
 {
-  margin-top: 1px;
+  margin-left: auto;
+  font-size: var(--font-size-md);
 }
 
-/* current page: same look as the open tab of the main menu */
+/* current page: as the open tab of the main menu */
 .side_menu li a.selected
 {
   background-color: var(--menuitem-selected-background) !important;
@@ -1342,11 +1342,6 @@ body.asst-off .assistant_panel
 :where(.menu-compact) .main_menu li.drop ul
 {
   box-shadow: none;
-}
-
-:where(.menu-compact) .main_menu ul li .menuitem
-{
-  background-color: var(--menuitem-d1-background);
 }
 
 /* same items as the side menu drawer */

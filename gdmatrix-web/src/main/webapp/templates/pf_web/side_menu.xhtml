@@ -16,7 +16,7 @@
       <div class="p-2 font-bold" style="color:var(--text-color);">#{userSessionBean.selectedMenuItem.parent.parent.label}</div> 
 
       <sf:treeMenu id="side_menu" var="item" expandDepth="3" styleClass="side_menu"
-                   expandSelected="true"
+                   expandSelected="true" selectedStyleClass="open"
                    baseMid="#{userSessionBean.selectedMenuItem.parent.mid}">
         <f:facet name="data">
           <ui:fragment rendered="#{item.rendered}">
@@ -27,18 +27,24 @@
                            styleClass="#{item.selected ? 'selected' : ''}"
                            update="@form:cnt">
               <ui:fragment rendered="#{item.directProperties.icon != null}">
-                <i class="ui-icon #{item.directProperties.icon} mr-1'}" />
+                <i class="ui-icon #{item.directProperties.icon} mr-1" />
               </ui:fragment>
               #{applicationBean.translate(item.label)}
+              <ui:fragment rendered="#{item.anyRenderedChildren}">
+                <i class="caret pi pi-angle-right" aria-hidden="true" />
+              </ui:fragment>
             </p:commandLink>
             <p:link href="#{item.properties.url}"
                     rendered="#{item.action == 'url'}"
                     onclick="hideDialogPanel('side_menu_panel')"
                     target="#{item.properties.target == null ? '_self' : item.properties.target}">
               <ui:fragment rendered="#{item.directProperties.icon != null}">
-                <i class="ui-icon #{item.directProperties.icon} mr-1'}" />
+                <i class="ui-icon #{item.directProperties.icon} mr-1" />
               </ui:fragment>
               #{applicationBean.translate(item.label)}
+              <ui:fragment rendered="#{item.anyRenderedChildren}">
+                <i class="caret pi pi-angle-right" aria-hidden="true" />
+              </ui:fragment>
             </p:link>
           </ui:fragment>
         </f:facet>
