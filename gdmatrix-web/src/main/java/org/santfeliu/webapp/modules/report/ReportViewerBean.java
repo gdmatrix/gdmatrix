@@ -459,8 +459,8 @@ public class ReportViewerBean extends WebBean implements Serializable
     if (parameters == null)
       parameters = getReportDefaultParameters(reportName);
     setParameters(parameters);
-
-    mergeRequestParameters(parameters);
+       
+    mergeInitialParameters(parameters);
     mergeFormValues(parameters);
     mergeUserParameters(parameters);
 
@@ -483,6 +483,8 @@ public class ReportViewerBean extends WebBean implements Serializable
       panel.getChildren().clear();
       if (formSelector != null)
       {
+        if (formValues.isEmpty())
+          formValues.putAll(parameters);
         ComponentUtils.includeFormComponents(panel, formSelector,
            "reportViewerBean.formValues", "reportViewerBean.formValues",
            formValues, Collections.EMPTY_MAP);
@@ -523,13 +525,14 @@ public class ReportViewerBean extends WebBean implements Serializable
       for (Object e : getParameters().entrySet())
       {
         Map.Entry<String, String> entry = (Map.Entry<String, String>)e;
-        String parameter = entry.getKey();
-        String value = entry.getValue();
+        String parameter = entry.getKey(); 
+        Object value = formSelector != null && formValues.containsKey(parameter) ? 
+          formValues.get(parameter) : entry.getValue();
         if (value != null)
         {
           buffer.append(buffer.length() == 0 ? "?" : "&");
           buffer.append(parameter).append("=");
-          buffer.append(URLEncoder.encode(value, "UTF-8"));
+          buffer.append(URLEncoder.encode(String.valueOf(value), "UTF-8"));
         }
       }
 
@@ -602,7 +605,7 @@ public class ReportViewerBean extends WebBean implements Serializable
       parameters.put(ReportServlet.CONNECTION_NAME_PARAMETER , connectionName);
   }
 
-  private void mergeRequestParameters(Map parameters)
+  private void mergeInitialParameters(Map parameters)
   {
     UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
     MenuItemCursor cursor =
@@ -651,5 +654,5 @@ public class ReportViewerBean extends WebBean implements Serializable
       parameters.putAll(formValues);
     }
   }
-
+  
 }
