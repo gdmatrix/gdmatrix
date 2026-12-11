@@ -225,6 +225,15 @@ function sendMessage()
 
 async function showResponse(threadId)
 {
+  if (!window.assistantListening)
+  {
+    window.assistantListening = true;
+    readResponse(threadId);
+  }
+}
+
+async function readResponse(threadId)
+{
   const listElem = getMessageList();
   if (!listElem) return;
 
@@ -246,6 +255,7 @@ async function showResponse(threadId)
   {
     if (item === 0) // end streaming
     {
+      window.assistantListening = false;
       end = true;
       hideDots();
       updateAssistantButtons();
@@ -341,7 +351,7 @@ async function showResponse(threadId)
 
   if (!end)
   {
-    setTimeout(() => showResponse(threadId), 0);
+    setTimeout(() => readResponse(threadId), 0);
   }
 }
 

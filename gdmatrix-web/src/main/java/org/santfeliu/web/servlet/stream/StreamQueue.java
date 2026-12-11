@@ -53,6 +53,7 @@ public class StreamQueue
   private final String queueId;
   private long lastAccess;
   private boolean interrupted;
+  private Object owner;
   
   StreamQueue(String queueId)
   {
@@ -152,6 +153,16 @@ public class StreamQueue
   public boolean isInterrupted()
   {
     return interrupted;
+  }
+  
+  public Object getOwner()
+  {
+    return owner;
+  }
+  
+  public void setOwner(Object owner)
+  {
+    this.owner = owner;
   }
   
   @Override

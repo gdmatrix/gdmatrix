@@ -375,7 +375,7 @@ public class ThreadsBean extends WebBean implements Serializable
 
   public void sendMessage()
   {
-    final StreamQueue queue = StreamQueue.getInstance(getThreadId(), true);
+    final StreamQueue queue = StreamQueue.getInstance(getThreadId(), true);    
     UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
     CMSCache cmsCache = ApplicationBean.getCurrentInstance().getCmsCache();
     String userId = userSessionBean.getUserId();
@@ -385,10 +385,14 @@ public class ThreadsBean extends WebBean implements Serializable
     attachedFilename = null;
     attachedDocId = null;
     attachedContentId = null;
-    
+
     try
     {
+      if (queue.getOwner() != null) return;
+
       queue.clear();
+      queue.setOwner(sessionId);
+      
       if (!StringUtils.isBlank(text))
       {
         getMessages().add(UserMessage.from(text));
@@ -431,8 +435,8 @@ public class ThreadsBean extends WebBean implements Serializable
         {
           if (queue.isInterrupted())
           {
-            System.out.println("[ASSISTANT] TOOL NOT EXECUTED - INTERRUPTED: " +toolRequest.name());
-            return "The user interrupted the conversation. Therefore, tool execution was stopped. End the conversation";
+            return "The user interrupted the conversation. " + 
+              "Therefore, tool execution was stopped. End the conversation.";
           }
           
           ToolExecutor executor = new ToolExecutor();
@@ -463,12 +467,17 @@ public class ThreadsBean extends WebBean implements Serializable
           }
           catch (Exception ex)
           {
-          }          
+          }
+          finally
+          {
+            queue.setOwner(null);
+          }
         }
 
         @Override
         public void onError(Throwable t)
         {
+          queue.setOwner(null);
           queue.clear();
           pushError(queue, t);
           queue.push(0);
@@ -477,6 +486,7 @@ public class ThreadsBean extends WebBean implements Serializable
     }
     catch (Exception ex)
     {
+      queue.setOwner(null);
       queue.push(0);
       error(ex);
     }
@@ -491,13 +501,15 @@ public class ThreadsBean extends WebBean implements Serializable
       {
         System.out.println("[USER INTERRUPTION]");
         ResourceBundle bundle = 
-        ResourceBundle.getBundle("org.santfeliu.assistant.web.resources.AssistantBundle", getLocale());
+        ResourceBundle.getBundle(
+          "org.santfeliu.assistant.web.resources.AssistantBundle", getLocale());
         UserMessage message = UserMessage.from(bundle.getString("interruptedByUser"));
         thread.getMessages().add(message);
         pushMessage(queue, message, true);
       }
-    
-      queue.push(0);      
+
+      queue.push(0);    
+      queue.setOwner(null);
       queue.interrupt();
       
       if (userInitiated)
