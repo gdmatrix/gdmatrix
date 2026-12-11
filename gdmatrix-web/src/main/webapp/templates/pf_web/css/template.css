@@ -124,6 +124,8 @@
   --assistant-track: color-mix(in srgb, var(--text-color) 7%, var(--surface-card)); /* light grey: avatars, tool and code blocks */
   --assistant-error-tint: color-mix(in srgb, var(--red-500) 10%, transparent);
   --assistant-threads-margin-bottom: var(--layout-gap);
+  --assistant-bar-fade: linear-gradient(var(--surface-card) 60%, transparent); /* behind the floating bar */
+  --assistant-bar-fade-height: 4.5rem;
   /* bar */
   --ab-border: none;
   --ab-focus-ring: 0 0 0 var(--focus-outline-width) var(--focus-outline-color); /* the focus outline of the template */

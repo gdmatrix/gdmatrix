@@ -126,6 +126,20 @@ body.threads-closed .threads_panel_button
   margin-top:50px;
 }
 
+/* fade behind the floating bar */
+.assistant_main::before
+{
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--assistant-bar-fade-height, 0);
+  background: var(--assistant-bar-fade, none);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .message .avatar
 {
   border-radius: 50%;
