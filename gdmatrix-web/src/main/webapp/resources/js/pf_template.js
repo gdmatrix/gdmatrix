@@ -73,19 +73,42 @@ function showPage(pageType, parameters)
   return false;
 }
 
-// a link to /web/<mid>?params of this site goes by AJAX with showPage (and
-// closes the sheet); anything else, or a click with a modifier, is a normal link
-function openMegaLink(link, event)
+// a click with one of these keys is for the browser (new tab, new window...)
+function hasModifierKey(event)
 {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return true;
+  return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+}
+
+// Links to a page of this site (a.page_link, /web/<mid>?params): a plain click
+// shows it by AJAX and closes the menus; with a modifier key the browser opens it (new tab, ...)
+function onPageLinkClick(event)
+{
+  const link = event.target.closest("a.page_link");
+  if (!link) return;
+  if (event.button !== 0 || hasModifierKey(event)) return;
   const url = new URL(link.href);
   const match = url.pathname.match(/^\/web\/([^/]+)$/);
-  if (url.origin !== location.origin || !match) return true;
+  if (url.origin !== location.origin || !match) return;
 
+  event.preventDefault();
   const parameters = { mid: match[1] };
   for (const [name, value] of url.searchParams) parameters[name] = value;
   doMenuLayout();
-  return showPage("Node", parameters);
+  contentFocusPending = true;
+  showPage("Node", parameters);
+}
+
+// after a page shown from a link, the focus goes to the new content
+let contentFocusPending = false;
+
+function focusPageContent()
+{
+  if (!contentFocusPending) return;
+  contentFocusPending = false;
+  const content = document.querySelector(".app_content");
+  if (!content) return;
+  content.setAttribute("tabindex", "-1");
+  content.focus({ preventScroll: true });
 }
 
 function controlNavigationHistory(pageState)
@@ -348,6 +371,7 @@ function onMegaMenuClick(event)
 {
   const mainMenu = event.currentTarget;
   if (!mainMenu.classList.contains("mega")) return;
+  if (hasModifierKey(event)) return;
 
   const entry = event.target.closest(".entry");
   if (!entry || !mainMenu.contains(entry)) return;
@@ -710,10 +734,15 @@ function initMenu()
   if (menuSetup.megaMenu === true && !mainMenu._megaMenuInitialized)
   {
     mainMenu._megaMenuInitialized = true;
-    // capture = true, runs before the onclick of the level 1 commandLinks
+    // capture = true, runs before the click listeners of the entries
     mainMenu.addEventListener("click", onMegaMenuClick, true);
     mainMenu.addEventListener("keydown", onMegaKeyDown);
     mainMenu.addEventListener("focusout", onMegaFocusOut);
+    // the photo goes after the options. (to not change sf:treeMenu)
+    for (let photo of mainMenu.querySelectorAll(":scope > ul > li > .mega_feature"))
+    {
+      photo.parentElement.append(photo);
+    }
   }
   
   var links = mainMenu.querySelectorAll(":scope .menuitem .entry");
@@ -721,6 +750,8 @@ function initMenu()
   {
     link.addEventListener("click", (event) =>
     {
+      // only pf_web, the entries of pf_app have no real href to open
+      if (menuSetup.megaMenu === true && hasModifierKey(event)) return;
       if (link.classList.contains("toggle"))
       {
         event.preventDefault();
@@ -822,6 +853,7 @@ function initMenu()
   if (menuSetup.megaMenu === true)
   {
     document.addEventListener("click", onMegaOutsideClick, true);
+    document.addEventListener("click", onPageLinkClick, true);
   }
 
   let resizeFrame = 0;
@@ -857,7 +889,10 @@ function initMenu()
     document.addEventListener("keydown", (event) =>
     {
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      const panel = document.activeElement?.closest(".right_panel.show");
+      // the menu drawers (in the horizontal mode the main menu is the bar)
+      const panel = document.querySelector(".side_menu_panel.show") ||
+        (getMenuMode() === "vertical" &&
+          document.querySelector(".main_menu_panel.show"));
       if (panel) hideDialogPanel(panel, event);
     });
   }
@@ -898,22 +933,23 @@ function openMegaTab(entry)
 function onMegaKeyDown(event)
 {
   const mainMenu = event.currentTarget;
-  if (!mainMenu.classList.contains("mega")) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
 
   const entry = event.target.closest(".entry");
   if (!entry || !mainMenu.contains(entry)) return;
-  
+
   const key = event.key;
-  
-  // Space
+
+  // Space, like "Enter"
   if (key === " ")
   {
     event.preventDefault();
     entry.click();
     return;
   }
-  
+
+  if (!mainMenu.classList.contains("mega")) return;
+
   const level = getMegaLevel(entry);
   const li = entry.closest("li");
   const list = li.parentElement;
@@ -1029,8 +1065,21 @@ function hideDialogPanels()
   {
     releaseDialogPanel(panel);
     panel.classList.remove("show");
+    updateDialogPanelButtons(panel);
   }
   setBannerZIndex("");
+}
+
+// the buttons that open the panel (aria-controls) indicate its status
+function updateDialogPanelButtons(panel)
+{
+  if (!panel.id) return;
+  const shown = panel.classList.contains("show");
+  for (let button of document.querySelectorAll(
+    `[aria-controls="${CSS.escape(panel.id)}"]`))
+  {
+    button.setAttribute("aria-expanded", shown);
+  }
 }
 
 function showDialogPanel(panelClass, event)
@@ -1049,6 +1098,7 @@ function showDialogPanel(panelClass, event)
   {
     const wasShown = panel.classList.contains("show");
     panel.classList.add("show");
+    updateDialogPanelButtons(panel);
     if (event && !wasShown && isDialogFocusEnabled())
     {
       panel._returnFocus = event.currentTarget || document.activeElement;
@@ -1072,6 +1122,7 @@ function hideDialogPanel(panelClass, event)
   {
     releaseDialogPanel(panel);
     panel.classList.remove("show");
+    updateDialogPanelButtons(panel);
   }
   return false;
 }
@@ -1095,13 +1146,14 @@ function toggleDialogPanel(panelClass, event)
 }
 
 
-/* Nuevas funciones para respetar el foco en los dialogs (revisar pf_app)*/
 function focusDialogPanel(panel)
 {
   if (!panel) return;
   if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
-  const field = panel.querySelector(
-    "input:not([type=hidden]):not([type=range]):not([disabled]), textarea:not([disabled])");
+  // first visible field (the p:selectOneMenu is a combobox)
+  const fields = panel.querySelectorAll(
+    "input:not([type=hidden]):not([type=range]):not([disabled]), textarea:not([disabled]), [role=combobox]");
+  const field = [...fields].find(elem => elem.offsetParent !== null);
   (field || panel).focus({ preventScroll: true });
 }
 

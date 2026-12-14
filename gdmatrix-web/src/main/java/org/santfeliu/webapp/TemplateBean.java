@@ -32,6 +32,8 @@ package org.santfeliu.webapp;
 
 import com.google.gson.Gson;
 import java.io.Serializable;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -123,6 +125,22 @@ public class TemplateBean extends WebBean implements Serializable
     MenuItemCursor cursor = getContextMenuItem();
 
     return applicationBean.translate(cursor.getProperty("description"));
+  }
+
+  // Tells if the url goes to another site (has host and it is not the local)
+  public boolean isExternalUrl(String url)
+  {
+    if (url == null) return false;
+    try
+    {
+      String host = new URI(url.trim()).getHost();
+      return host != null &&
+        !host.equalsIgnoreCase(getExternalContext().getRequestServerName());
+    }
+    catch (URISyntaxException ex)
+    {
+      return false;
+    }
   }
 
   public List<MenuItemCursor> getHighlightedItems()

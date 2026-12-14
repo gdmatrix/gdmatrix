@@ -21,7 +21,9 @@
       <div class="header_brand">
         <div class="menu_button">
           <p:button onclick="hideDialogPanels();return showDialogPanel('main_menu_panel', event);"
-                    icon="pi pi-bars" class="rounded-button ui-button-flat" />
+                    icon="pi pi-bars" class="rounded-button ui-button-flat"
+                    title="#{webBundle.menu}" pt:aria-label="#{webBundle.menu}"
+                    pt:aria-controls="main_menu_panel" pt:aria-expanded="false" />
         </div>
 
         <!-- logo: SVG sprite with the shield and the text as separate symbols,
@@ -39,14 +41,15 @@
         </a>
       </div>
 
-      <div class="main_menu_panel dialog_panel">
+      <div id="main_menu_panel" class="main_menu_panel dialog_panel">
 
         <div class="header">
           <div class="flex-grow-1 font-bold">
             #{applicationBean.translate(userSessionBean.selectedMenuItem.properties.description)}
           </div>
           <p:button onclick="return hideDialogPanel('main_menu_panel', event)"
-                    icon="pi pi-times" styleClass="text-color rounded-button ui-button-flat" />
+                    icon="pi pi-times" styleClass="text-color rounded-button ui-button-flat"
+                    title="#{objectBundle.close}" pt:aria-label="#{objectBundle.close}" />
         </div>
         <nav class="menu-principal" aria-label="#{webBundle.menu}">
           <sf:treeMenu id="main_menu" var="item" expandDepth="3"
@@ -56,55 +59,58 @@
               <ui:fragment rendered="#{item.rendered}">
                 <div class="menuitem">
                   <!-- node with rendered children: a single button that only opens the submenu -->
-<!--                  <ui:fragment rendered="#{not item.leaf}">-->
                   <ui:fragment rendered="#{item.anyRenderedChildren}">
-                    <a href="#" class="entry toggle ui-commandlink ui-widget" role="button">
+                    <a href="#{request.contextPath}/web/#{item.mid}" class="entry toggle ui-commandlink ui-widget" role="button">
                       <ui:fragment rendered="#{item.directProperties.icon != null}">
-                        <i class="ui-icon #{item.directProperties.icon} mr-1" />
+                        <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                       </ui:fragment>
                       <div>#{applicationBean.translate(item.label)}</div>
                       <span class="caret" aria-hidden="true"><i class="pi pi-chevron-right" /></span>
                     </a>
                   </ui:fragment>
 
-                  <p:commandLink action="#{templateBean.show(item.mid)}"
-                                 rendered="#{item.action != 'url'}"
-                                 process="@form:menubar"
-                                 update="@form:cnt"
-                                 styleClass="entry nav">
+                  <p:link href="#{request.contextPath}/web/#{item.mid}"
+                          rendered="#{item.action != 'url'}"
+                          styleClass="entry nav page_link">
                     <ui:fragment rendered="#{item.directProperties.icon != null}">
-                      <i class="ui-icon #{item.directProperties.icon} mr-1" />
+                      <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                     </ui:fragment>
                     <div>#{applicationBean.translate(item.label)}</div>
-                  </p:commandLink>
+                  </p:link>
                   <p:link href="#{item.properties.url}"
                           rendered="#{item.action == 'url'}"
                           styleClass="entry nav"
                           onclick="hideDialogPanel('main_menu_panel')"
                           target="#{item.properties.target == null ? '_self' : item.properties.target}">
                     <ui:fragment rendered="#{item.directProperties.icon != null}">
-                      <i class="ui-icon #{item.directProperties.icon} mr-1" />
+                      <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                     </ui:fragment>
                     #{applicationBean.translate(item.label)}
+                    <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
+                      <i class="external pi pi-external-link" aria-hidden="true" />
+                      <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
+                    </ui:fragment>
                   </p:link>
 
                 </div>
 
                 <!-- sheet with the children of level 1: section head + photo -->
-<!--                <ui:fragment rendered="#{not item.leaf and item.parent.mid == userSessionBean.selectedMenuItem.path[1]}">-->
                 <ui:fragment rendered="#{item.parent.mid == userSessionBean.selectedMenuItem.path[1] and item.anyRenderedChildren}">
                   <!-- section head: a link to the level 1 node -->
                   <div class="mega_section_head">
-                    <p:commandLink action="#{templateBean.show(item.mid)}"
-                                   rendered="#{item.action != 'url'}"
-                                   process="@form:menubar" update="@form:cnt"
-                                   onclick="doMenuLayout()" styleClass="mega_see_all">
+                    <p:link href="#{request.contextPath}/web/#{item.mid}"
+                            rendered="#{item.action != 'url'}"
+                            styleClass="mega_see_all page_link">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
-                    </p:commandLink>
+                    </p:link>
                     <p:link href="#{item.properties.url}" rendered="#{item.action == 'url'}"
                             target="#{item.properties.target == null ? '_self' : item.properties.target}"
                             onclick="doMenuLayout()" styleClass="mega_see_all">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
+                      <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
+                        <i class="external pi pi-external-link" aria-hidden="true" />
+                        <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
+                      </ui:fragment>
                     </p:link>
                   </div>
                   <!-- column 3 - photo (columns 2 and 3 with no level 3 shown) -->
@@ -118,13 +124,18 @@
                       <ui:fragment rendered="#{not empty item.directProperties.megaDescription}">
                         <p class="mega_feature_description">#{applicationBean.translate(item.directProperties.megaDescription)}</p>
                       </ui:fragment>
-                      <!-- shortcut: a link to megaLink (/web/<mid>?params by AJAX, see
-                           openMegaLink), or plain text without it -->
+                      <!-- shortcut: a link to megaLink (/web/<mid>?params by AJAX) or plain text without it -->
                       <ui:fragment rendered="#{not empty item.directProperties.megaLinkText}">
                         <ui:fragment rendered="#{not empty item.directProperties.megaLink}">
-                          <a href="#{item.directProperties.megaLink}" class="mega_feature_link"
-                             onclick="return openMegaLink(this, event)">
-                            <span>#{applicationBean.translate(item.directProperties.megaLinkText)}</span><i class="pi pi-arrow-right" aria-hidden="true" />
+                          <a href="#{item.directProperties.megaLink}" class="mega_feature_link page_link">
+                            <span>#{applicationBean.translate(item.directProperties.megaLinkText)}</span>
+                            <ui:fragment rendered="#{not templateBean.isExternalUrl(item.directProperties.megaLink)}">
+                              <i class="pi pi-arrow-right" aria-hidden="true" />
+                            </ui:fragment>
+                            <ui:fragment rendered="#{templateBean.isExternalUrl(item.directProperties.megaLink)}">
+                              <i class="external pi pi-external-link" aria-hidden="true" />
+                              <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
+                            </ui:fragment>
                           </a>
                         </ui:fragment>
                         <ui:fragment rendered="#{empty item.directProperties.megaLink}">
@@ -136,19 +147,21 @@
                 </ui:fragment>
 
                 <!-- column 2 - head of the level 3 list of a level 2 item with children, with a link to the level 2 node -->
-<!--                <ui:fragment rendered="#{not item.leaf and item.parent.parent.mid == userSessionBean.selectedMenuItem.path[1]}">-->
                 <ui:fragment rendered="#{item.parent.parent.mid == userSessionBean.selectedMenuItem.path[1] and item.anyRenderedChildren}">
                   <div class="mega_column_head">
-                    <p:commandLink action="#{templateBean.show(item.mid)}"
-                                   rendered="#{item.action != 'url'}"
-                                   process="@form:menubar" update="@form:cnt"
-                                   onclick="doMenuLayout()" styleClass="mega_see_all">
+                    <p:link href="#{request.contextPath}/web/#{item.mid}"
+                            rendered="#{item.action != 'url'}"
+                            styleClass="mega_see_all page_link">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
-                    </p:commandLink>
+                    </p:link>
                     <p:link href="#{item.properties.url}" rendered="#{item.action == 'url'}"
                             target="#{item.properties.target == null ? '_self' : item.properties.target}"
                             onclick="doMenuLayout()" styleClass="mega_see_all">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
+                      <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
+                        <i class="external pi pi-external-link" aria-hidden="true" />
+                        <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
+                      </ui:fragment>
                     </p:link>
                   </div>
                 </ui:fragment>
@@ -163,6 +176,7 @@
           <button type="button"
                   class="header_icon_button login_button"
                   title="#{webBundle.identification}"
+                  aria-controls="mainform:login_sb" aria-expanded="false"
                   onmousedown="event.preventDefault()"
                   onclick="toggleHeaderSheet('login_panel', event); enableUserPassButton(); return false;">
             <svg class="header_icon" aria-hidden="true">
@@ -175,6 +189,7 @@
           <button type="button"
                   class="header_icon_button login_button"
                   title="#{userSessionBean.displayName}"
+                  aria-controls="mainform:login_sb" aria-expanded="false"
                   onmousedown="event.preventDefault()"
                   onclick="return toggleHeaderSheet('login_panel', event);">
             <!-- the circle of the user icon, with the initial inside -->
@@ -188,6 +203,7 @@
         <button type="button"
                 class="header_icon_button config_button"
                 title="#{webBundle.configuration}"
+                aria-controls="mainform:config_sb" aria-expanded="false"
                 onmousedown="event.preventDefault()"
                 onclick="return toggleHeaderSheet('config_panel', event);">
           <svg class="header_icon" aria-hidden="true">
@@ -197,7 +213,7 @@
 
         <button type="button"
                 class="header_icon_button assistant_button"
-                title="Assistant" aria-label="Assistant" aria-pressed="true"
+                title="#{assistantBundle.assistant}" aria-label="#{assistantBundle.assistant}" aria-pressed="true"
                 onclick="animateAssistantButton(this); toggleAssistantVisibility(event)">
           <svg class="header_icon" aria-hidden="true">
             <use class="icon_on" href="/documents/6584160/chaboxonicon.svg#chatboxonicon"/>
@@ -224,6 +240,12 @@
           }
         };
         initMenu();
+
+        // the bar is also repainted with a panel open (language change)
+        document.querySelectorAll(".app_header > .header_sheet.show").forEach(function(panel)
+        {
+          updateDialogPanelButtons(panel);
+        });
 
         // ResizeObserver of the open panel: created once in the load handler
         var sheetObserver;

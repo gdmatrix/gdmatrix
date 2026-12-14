@@ -47,7 +47,8 @@
     <gdm:saveState value="#{templateBean.contextMid}" />
         
     <p:remoteCommand name="_showObject" action="#{templateBean.showObject}" update="@form:cnt @form:side_menu_container" />
-    <p:remoteCommand name="_showPage" action="#{templateBean.showPage}" update="@form:cnt @form:side_menu_container"  />
+    <p:remoteCommand name="_showPage" action="#{templateBean.showPage}" process="@this" update="@form:cnt @form:side_menu_container"
+                     oncomplete="focusPageContent()" />
     <!-- Assistant thread remembered in this tab, after a full page load -->
     <p:remoteCommand name="restoreAssistantThread" action="#{threadsBean.changeThread(param.threadId)}"
                      process="@this" update="@form:assistant_panel @form:input_panel" />
