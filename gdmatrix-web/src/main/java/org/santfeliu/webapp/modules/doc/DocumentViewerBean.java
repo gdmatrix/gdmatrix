@@ -49,6 +49,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Date;
+import java.util.Set;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -66,6 +67,7 @@ import org.santfeliu.faces.FacesUtils;
 import org.santfeliu.faces.Translator;
 import org.santfeliu.faces.menu.model.MenuItemCursor;
 import org.santfeliu.faces.menu.model.MenuModel;
+import org.santfeliu.security.util.Credentials;
 import org.santfeliu.web.UserSessionBean;
 import org.santfeliu.web.WebBean;
 import org.santfeliu.web.bean.CMSAction;
@@ -589,6 +591,7 @@ public class DocumentViewerBean extends WebBean implements Serializable
     context.put("resultsManager", resultsManager);
     context.put("editorUser", isEditorUser());
     context.put("currentDate", new Date());
+    context.put("user", new User(userSessionBean));
     return context;
   }
 
@@ -737,4 +740,40 @@ public class DocumentViewerBean extends WebBean implements Serializable
     
     return Boolean.parseBoolean(disableHtmlFixer);
   }
+
+  public class User
+  {
+    private final UserSessionBean userSessionBean;
+
+    public User(UserSessionBean userSessionBean)
+    {
+      this.userSessionBean = userSessionBean;
+    }
+
+    public String getUserId()
+    {
+      return userSessionBean.getUserId();
+    }
+
+    public String getDisplayName()
+    {
+      return userSessionBean.getDisplayName();
+    }
+
+    public Credentials getCredentials()
+    {
+      return userSessionBean.getCredentials();
+    }
+
+    public Set getRoles()
+    {
+      return userSessionBean.getRoles();
+    }
+
+    public boolean isEditorUser()
+    {
+      return DocumentViewerBean.this.isEditorUser();
+    }
+  }
+  
 }
