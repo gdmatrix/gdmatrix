@@ -22,13 +22,13 @@
 
       <!-- Header -->
       <div class="news-header">
-        <p:outputPanel rendered="#{newCatalogBean.rootSectionHeaderRender}">
+        <p:outputPanel style="#{newCatalogBean.rootSectionHeaderRender ? 'visibility: visible' : 'height: 0; visibility: hidden'}">
           <h2 id="news-heading" class="news-title">
             <sf:outputText value="#{newCatalogBean.sectionDesc}"
                            translator="#{userSessionBean.translator}"
                            translationGroup="#{userSessionBean.translationGroup}" />
           </h2>
-        </p:outputPanel>
+        </p:outputPanel>        
         <p:ajaxStatus>
           <f:facet name="start">
             <div class="search-loading-badge">
@@ -36,7 +36,7 @@
               <span>#{objectBundle.loading}...</span>
             </div>
           </f:facet>
-        </p:ajaxStatus>
+        </p:ajaxStatus>        
       </div>
 
       <h:panelGroup styleClass="news-header-document" layout="block"
@@ -126,22 +126,22 @@
                            value="#{newCatalogBean.searchUserId}" />
             </p:outputPanel>
 
-          </h:panelGroup>
+            <!-- Action Buttons -->
+            <div class="filter-actions">
+              <p:commandButton value="#{newsBundle.new_catalog_clean}"
+                               action="#{newCatalogBean.clearFilters}"
+                               update="filter-form-container news-list-wrapper nameInput"
+                               process="@this"
+                               styleClass="btn-clean-secondary" />
+              <p:commandButton id="searchButton"
+                               value="#{objectBundle.search}"
+                               action="#{newCatalogBean.search}"
+                               update="news-list-wrapper"
+                               process="@this filter-form-container nameInput"
+                               styleClass="btn-clean-primary" />
+            </div>
 
-          <!-- Action Buttons -->
-          <div class="filter-actions">
-            <p:commandButton value="#{newsBundle.new_catalog_clean}"
-                             action="#{newCatalogBean.clearFilters}"
-                             update="filter-form-container news-list-wrapper nameInput"
-                             process="@this"
-                             styleClass="btn-clean-secondary" />
-            <p:commandButton id="searchButton"
-                             value="#{objectBundle.search}"
-                             action="#{newCatalogBean.search}"
-                             update="news-list-wrapper"
-                             process="@this filter-form-container nameInput"
-                             styleClass="btn-clean-primary" />
-          </div>
+          </h:panelGroup>
 
         </details>
       </ui:fragment>
