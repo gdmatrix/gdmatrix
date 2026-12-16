@@ -28,13 +28,13 @@
         <p:autoUpdate />
       </p:messages>
 
-      <h:panelGroup id="input_panel" styleClass="document_reference ui-fluid formgrid grid w-12 md:w-10">
+      <h:panelGroup id="sigid_panel" styleClass="document_reference ui-fluid formgrid grid w-12 md:w-10">
         <div class="field col-12 md:col-6">
           <p:outputLabel for="sigId" value="#{documentBundle.reference} "  />
           <div class="ui-inputgroup">
             <p:inputText id="sigId" value="#{documentValidatorBean.sigId}" />
             <p:commandButton action="#{documentValidatorBean.validate}"
-                             process="@form:input_panel" update="@form:document_panel"
+                             process="@form:sigid_panel" update="@form:document_panel"
                              value="#{documentBundle.validate}" />        
           </div>
         </div>
