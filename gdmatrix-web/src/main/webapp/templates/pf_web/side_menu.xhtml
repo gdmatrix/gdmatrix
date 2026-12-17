@@ -14,7 +14,7 @@
                    rendered="#{userSessionBean.selectedMenuItem.directProperties.leftMenuVisible != 'false'}">
 
       <nav aria-label="#{webBundle.interiorSideMenu}">
-        <div class="p-2 font-bold" style="color:var(--text-color);">#{userSessionBean.selectedMenuItem.parent.label}</div> <!-- parent.parent -->
+        <div class="p-2 font-bold" style="color:var(--text-color);">#{applicationBean.translate(userSessionBean.selectedMenuItem.parent.label)}</div> <!-- parent.parent -->
 
         <sf:treeMenu id="side_menu" var="item" expandDepth="3" styleClass="side_menu"
                      expandSelected="true" selectedStyleClass="open"

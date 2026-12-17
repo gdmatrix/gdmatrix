@@ -10,6 +10,7 @@
                 template="/frames/#{userSessionBean.frame}/frame.xhtml">
 
   <ui:define name="template">
+    <f:event type="preRenderView" listener="#{templateBean.updateSideMenu}" />
     <script>document.body.classList.add("asst-min");</script>
     
     <h:outputStylesheet library="css" name="common.css" />
@@ -46,8 +47,8 @@
 
     <gdm:saveState value="#{templateBean.contextMid}" />
         
-    <p:remoteCommand name="_showObject" action="#{templateBean.showObject}" update="@form:cnt @form:side_menu_container" />
-    <p:remoteCommand name="_showPage" action="#{templateBean.showPage}" process="@this" update="@form:cnt @form:side_menu_container"
+    <p:remoteCommand name="_showObject" action="#{templateBean.showObject}" update="@form:cnt" />
+    <p:remoteCommand name="_showPage" action="#{templateBean.showPage}" process="@this" update="@form:cnt"
                      oncomplete="focusPageContent()" />
     <!-- Assistant thread remembered in this tab, after a full page load -->
     <p:remoteCommand name="restoreAssistantThread" action="#{threadsBean.changeThread(param.threadId)}"

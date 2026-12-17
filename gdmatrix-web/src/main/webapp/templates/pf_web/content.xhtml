@@ -10,10 +10,6 @@
 
   <p:outputPanel id="cnt" styleClass="app_content" pt:role="main">
     
-    <!-- the side menu is outside cnt: update it after each navigation -->
-    <p:remoteCommand name="syncSideMenu" autoRun="true"
-                     update="@form:side_menu_container" process="@none" />
-    
     <nav class="nav_path_panel flex-shrink-0 p-2" aria-label="#{webBundle.navigationPath}">
       <ol class="nav_path">
         <ui:repeat value="#{userSessionBean.selectedMenuItem.cursorPath}" var="item" offset="1">

@@ -35,6 +35,7 @@ import java.io.Serializable;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.PostConstruct;
@@ -253,6 +254,17 @@ public class TemplateBean extends WebBean implements Serializable
       {
         error(ex);
       }
+    }
+  }
+
+  // The side menu is outside cnt: repaint it whenever cnt is repainted
+  public void updateSideMenu()
+  {
+    Collection<String> renderIds = FacesContext.getCurrentInstance().
+      getPartialViewContext().getRenderIds();
+    if (renderIds.contains("mainform:cnt"))
+    {
+      renderIds.add("mainform:side_menu_container");
     }
   }
 
