@@ -24,7 +24,7 @@
                                styleClass="w-full">
                 <p:ajax event="valueChange" process="@this"
                         update="menubar login_sb language_label font_label font_sample 
-                        theme_label save_prefs assistant_dock @form:cnt global_confirm_dialog" />
+                        theme_label save_prefs assistant_dock @form:cnt app_footer global_confirm_dialog" />
                 <f:selectItems value="#{userSessionBean.supportedLocales}" var="locale"
                                itemValue="#{locale.language}" itemLabel="#{locale.getDisplayName(locale)} (#{locale.language})" />
               </p:selectOneMenu>

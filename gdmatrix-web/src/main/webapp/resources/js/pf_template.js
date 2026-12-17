@@ -79,12 +79,13 @@ function hasModifierKey(event)
   return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 }
 
-// Links to a page of this site (a.page_link, /web/<mid>?params): a plain click
+// Links to a page of this site (.page_link, /web/<mid>?params): a plain click
 // shows it by AJAX and closes the menus; with a modifier key the browser opens it (new tab, ...)
 function onPageLinkClick(event)
 {
-  const link = event.target.closest("a.page_link");
-  if (!link) return;
+  // page_link is on the link itself (p:link) or on the span around it (p:linkButton)
+  const link = event.target.closest("a");
+  if (!link?.closest(".page_link")) return;
   if (event.button !== 0 || hasModifierKey(event)) return;
   const url = new URL(link.href);
   const match = url.pathname.match(/^\/web\/([^/]+)$/);

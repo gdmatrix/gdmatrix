@@ -9,11 +9,41 @@
                 xmlns:gdm="http://gdmatrix.org/faces">
 
   <p:outputPanel id="app_footer" styleClass="app_footer">
-
+    
+    <!-- Contact -->
+    <ui:fragment rendered="#{userSessionBean.selectedMenuItem.properties.footerTitle != null
+                             or userSessionBean.selectedMenuItem.properties.footerAddress != null
+                             or userSessionBean.selectedMenuItem.properties.footerContactMid != null}">
+      <div class="footer_contact">
+        <ui:fragment rendered="#{userSessionBean.selectedMenuItem.properties.footerTitle != null
+                                 or userSessionBean.selectedMenuItem.properties.footerAddress != null}">
+          <address>
+            <strong>#{userSessionBean.selectedMenuItem.properties.footerTitle}</strong>
+            <span>#{userSessionBean.selectedMenuItem.properties.footerAddress}</span>
+          </address>
+        </ui:fragment>
+        <p:linkButton href="#{request.contextPath}/web/#{userSessionBean.selectedMenuItem.properties.footerContactMid}"
+                      rendered="#{userSessionBean.selectedMenuItem.properties.footerContactMid != null}"
+                      value="#{webBundle.contactUs}" icon="pi pi-envelope"
+                      onclick="scrollUp()"
+                      styleClass="page_link" />
+      </div>
+    </ui:fragment>
+    
+    <!-- Social -->
     <sf:treeMenu id="social_menu" var="item" expandDepth="1" styleClass="social_networks"
                  baseMid="#{userSessionBean.selectedMenuItem.properties.socialNetworksMid}">
       <f:facet name="data">
         <ui:fragment rendered="#{item.rendered}">
+          <p:link href="#{request.contextPath}/web/#{item.mid}"
+                  rendered="#{item.action != 'url'}"
+                  onclick="scrollUp()"
+                  styleClass="page_link">
+            <ui:fragment rendered="#{item.directProperties.icon != null}">
+              <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
+            </ui:fragment>
+            #{applicationBean.translate(item.label)}
+          </p:link>
           <p:link href="#{item.properties.url}"
                   rendered="#{item.action == 'url'}"
                   target="#{item.properties.target == null ? '_self' : item.properties.target}">
@@ -28,26 +58,29 @@
         </ui:fragment>
       </f:facet>
     </sf:treeMenu>
-
+    
+    <!-- Menu -->
     <nav class="footer_menu" aria-label="#{webBundle.bottomMenu}">
       <sf:treeMenu id="footer_menu" var="item" expandDepth="1"
                    baseMid="#{userSessionBean.selectedMenuItem.properties.footerMenuMid}">
         <f:facet name="data">
-          <p:link href="#{request.contextPath}/web/#{item.mid}"
-                  rendered="#{item.action != 'url'}"
-                  onclick="scrollUp()"
-                  styleClass="page_link">
-            #{applicationBean.translate(item.label)}
-          </p:link>
-          <p:link href="#{item.properties.url}"
-                  rendered="#{item.action == 'url'}"
-                  target="#{item.properties.target == null ? '_self' : item.properties.target}">
-            #{applicationBean.translate(item.label)}
-            <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
-              <i class="external pi pi-external-link" aria-hidden="true" />
-              <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
-            </ui:fragment>
-          </p:link>
+          <ui:fragment rendered="#{item.rendered}">
+            <p:link href="#{request.contextPath}/web/#{item.mid}"
+                    rendered="#{item.action != 'url'}"
+                    onclick="scrollUp()"
+                    styleClass="page_link">
+              #{applicationBean.translate(item.label)}
+            </p:link>
+            <p:link href="#{item.properties.url}"
+                    rendered="#{item.action == 'url'}"
+                    target="#{item.properties.target == null ? '_self' : item.properties.target}">
+              #{applicationBean.translate(item.label)}
+              <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
+                <i class="external pi pi-external-link" aria-hidden="true" />
+                <span class="ui-helper-hidden-accessible">#{webBundle.externalLink}</span>
+              </ui:fragment>
+            </p:link>
+          </ui:fragment>
         </f:facet>
       </sf:treeMenu>
     </nav>

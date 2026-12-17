@@ -285,6 +285,7 @@ body
   flex-grow: 0;
 }
 
+.content_footer.minimal .app_footer .footer_contact,
 .content_footer.minimal .app_footer .social_networks
 {
   display: none;
@@ -1027,13 +1028,65 @@ body.asst-off .assistant_panel
 
 .app_footer
 {
+  --focus-outline-color: var(--surface-0); /* visible on the dark background */
   display: flex;
   flex-direction: column;
   background-color: var(--footer-background);
-  color: var(--footer-color);
   margin: 0 var(--layout-gap) var(--layout-gap);
   border-radius: var(--radius-lg);
-  padding-bottom: 20px;
+  padding-bottom: 0.75rem;
+}
+
+/* room for the minimized assistant bar, which floats over the end of the page 
+body.asst-min:not(.asst-off) .content_footer:not(.minimal) .app_footer
+{
+  margin-bottom: calc(var(--dock-height, 0px) + 2 * var(--layout-gap));
+}*/
+
+/* address and contact button */
+.footer_contact
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0 2rem;
+  padding: 1rem 0 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-0) 16%, transparent);
+}
+
+.footer_contact address
+{
+  display: flex;
+  flex-direction: column;
+  color: var(--footer-color);
+  font-style: normal;
+}
+
+.footer_contact strong
+{
+  color: var(--surface-0);
+}
+
+/* focus outline with the shape of the button */
+.footer_contact a
+{
+  border-radius: var(--radius-pill);
+}
+
+/* links of both menus */
+.social_networks ul li a,
+.footer_menu ul li a
+{
+  color: var(--surface-0);
+}
+
+.social_networks ul li a:hover,
+.footer_menu ul li a:hover
+{
+  color: var(--surface-0);
+  text-decoration: underline;
 }
 
 /* social networks */
@@ -1045,28 +1098,16 @@ body.asst-off .assistant_panel
 
 .social_networks ul
 {
-  padding: 0;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0 1.5rem;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
   list-style: none;
 }
 
-.social_networks ul li
-{
-  padding: 8px;
-}
-
-.social_networks ul li a
-{
-  color: var(--footer-color);
-}
-
-.social_networks ul li a:hover
-{
-  color: #f05030;
-  text-decoration: none;
-}
-
-/* footer menu */
+/* footer menu: one line, the links that do not fit go to the next one */
 .footer_menu
 {
   margin-left: auto;
@@ -1076,34 +1117,24 @@ body.asst-off .assistant_panel
 
 .footer_menu ul
 {
-  padding: 0;
+  padding: 0 1.5rem;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
   list-style: none;
-  margin: 2px;
-}
-
-.footer_menu ul li
-{
-  padding: 8px;
-  padding-top: 0;
-  padding-bottom: 0;
-  border-right: 1px solid var(--surface-100);
-}
-
-.footer_menu ul li:last-child
-{
-  border-right: none;
+  margin: 0;
 }
 
 .footer_menu ul li a
 {
-  color: var(--surface-100);
+  font-size: var(--font-size-sm);
 }
 
-.footer_menu ul li a:hover
+/* same size as the text (the theme sets 1rem) */
+.footer_menu ul li a .external
 {
-  color: #f05030;
-  text-decoration: none;
+  font-size: inherit;
 }
 
 @keyframes fade_in
@@ -1118,6 +1149,12 @@ body.asst-off .assistant_panel
 
 @media (max-width: 800px)
 {
+  .footer_contact
+  {
+    flex-direction: column;
+    text-align: center;
+  }
+
   :root
   {
     --layout-assistant-width: 0px; /* the assistant is stacked below, not a column */
