@@ -33,6 +33,7 @@ package org.santfeliu.webapp.modules.workflow;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -89,6 +90,7 @@ public class ProcedureListBean extends WebBean implements Serializable
   public static final String INFO_DOCUMENT_PROPERTY = "infoDocId";
   public static final String INTERNAL_INFO_DOCUMENT_PROPERTY = "internalInfoDocId";  
   public static final String REQUIREMENTS_DOCUMENT_PROPERTY = "requirementsDocId";
+  public static final String INTERNAL_ROLES_PROPERTY = "internalRoles";  
 
   private static final String WORKFLOW_DOCTYPEID = "WORKFLOW";
 
@@ -253,6 +255,19 @@ public class ProcedureListBean extends WebBean implements Serializable
       
     return getInfo(internalTemplateString);      
   }
+  
+  public boolean isInternalUser()
+  {
+    List<String> internalRoles = 
+      getSelectedMenuItem().getMultiValuedProperty(INTERNAL_ROLES_PROPERTY);
+    if (internalRoles != null)
+    {
+      Set<String> roles = UserSessionBean.getCurrentInstance().getRoles();
+      if (roles != null)
+        return !Collections.disjoint(internalRoles, roles);
+    }
+    return false;
+  }  
   
   private String getTemplateCode(String docId) throws Exception
   {
@@ -465,13 +480,7 @@ public class ProcedureListBean extends WebBean implements Serializable
       error(ex);
     }
   }
-  
-  public boolean isInternalUser()
-  {
-    //TODO: Find user roles
-    return true;
-  }
-  
+    
   private boolean canUserExecuteWorkflow(Document workflow)
   {
     Set<String> roles = UserSessionBean.getCurrentInstance().getRoles();

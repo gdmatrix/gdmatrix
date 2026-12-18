@@ -49,6 +49,11 @@
   bottom: 0;
 }
 
+.result_table .ui-paginator .ui-paginator-current
+{
+  margin: 0;
+}
+
 .procedure_view
 {
 
@@ -63,6 +68,7 @@ body .procedure_view .ui-panel-titlebar
 {
   position: sticky;
   top: 0;
+  background: var(--surface-ground);
 }
 
 body .procedure_view .ui-panel-footer

@@ -20,7 +20,7 @@
       <p:autoUpdate />
     </p:messages>
 
-    <div class="flex w-full overflow-x-hidden gap-2 align-items-start">
+    <div class="flex w-full overflow-hidden gap-2 align-items-start">
 
       <div class="flex flex-wrap overflow-y-auto w-full md:w-6 border-1 surface-border border-round max-h-full">
 
@@ -148,7 +148,7 @@
                                  styleClass=""
                                  rendered="#{procedureListBean.isInternalUser() and not empty procedureListBean.procedure}"/>   
               </div>
-              <p:overlayPanel for="internalInfo" style="width:70%" at="center bottom">
+              <p:overlayPanel for="internalInfo" style="width:50%" at="right bottom" appendTo="@(form)" showCloseIcon="true" >
                 <h:outputText value="#{procedureListBean.internalInfo}" escape="false" />
               </p:overlayPanel>            
             </div>  
