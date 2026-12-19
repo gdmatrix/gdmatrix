@@ -50,6 +50,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.el.ELContext;
 import javax.el.MethodExpression;
+import javax.enterprise.inject.spi.CDI;
 import javax.faces.application.Application;
 import javax.faces.application.NavigationHandler;
 import javax.faces.application.Resource;
@@ -157,8 +158,6 @@ public final class UserSessionBean extends FacesBean implements Serializable
   private String lastFailedLoginDateTime;
   private String lastIntrusionDateTime;
 
-  private transient String selectedMid;
-  private transient MenuModel menuModel;
   private Throwable unhandledError;
 
   public UserSessionBean()
@@ -447,7 +446,8 @@ public final class UserSessionBean extends FacesBean implements Serializable
 
   public MenuModel getMenuModel()
   {
-    if (menuModel == null) createMenuModel(workspaceId, selectedMid);
+    MenuModel menuModel = getUserRequestBean().getMenuModel();
+    if (menuModel == null) menuModel = createMenuModel(workspaceId, null);
     return menuModel;
   }
 
@@ -479,6 +479,8 @@ public final class UserSessionBean extends FacesBean implements Serializable
       if (cmsCache.getWorkspace(workspaceId) != null)
       {
         this.workspaceId = workspaceId;
+        MenuModel menuModel = getMenuModel();
+        String selectedMid = null;
         if (menuModel != null)
         {
           selectedMid = menuModel.getSelectedMid();
@@ -1274,7 +1276,8 @@ public final class UserSessionBean extends FacesBean implements Serializable
 
     // redirect to page
     String mid;
-    MenuItemCursor menuItem = getSelectedMenuItem();
+    MenuModel menuModel = getMenuModel();
+    MenuItemCursor menuItem = menuModel.getSelectedMenuItem();
     if (MenuModel.CLIENT_CERTIFICATE.equals(menuItem.getCertificateRequired()))
     {
       mid = menuModel.getRootMid();
@@ -1627,6 +1630,7 @@ public final class UserSessionBean extends FacesBean implements Serializable
     setBrowserType(browserType);
     try
     {
+      MenuModel menuModel = getMenuModel();
       FacesContext.getCurrentInstance().getExternalContext().redirect(
         "/go.faces?xmid=" + menuModel.getSelectedMid());
     }
@@ -1691,23 +1695,30 @@ public final class UserSessionBean extends FacesBean implements Serializable
       loginAsAnonymous();
     }
   }
-
-  private void createMenuModel(String workspaceId, String selectedMid)
+  
+  public UserRequestBean getUserRequestBean()
   {
-    createMenuModel(workspaceId, selectedMid, true); // fast update menuModel
+    return CDI.current().select(UserRequestBean.class).get();
   }
 
-  private void createMenuModel(String workspaceId, String selectedMid,
+  private MenuModel createMenuModel(String workspaceId, String selectedMid)
+  {
+    return createMenuModel(workspaceId, selectedMid, true);
+  }
+
+  private MenuModel createMenuModel(String workspaceId, String selectedMid,
     boolean fastUpdate)
   {
     System.out.println(">>> creating menuModel for " + workspaceId + "/" + selectedMid);
     // create new MenuModel
     ApplicationBean applicationBean = ApplicationBean.getCurrentInstance();
-    if (applicationBean == null) return;
+    if (applicationBean == null) return null;
 
-    menuModel = applicationBean.createMenuModel(workspaceId);
+    MenuModel menuModel = applicationBean.createMenuModel(workspaceId);
     if (menuModel == null)
       throw new RuntimeException("MenuModel creation failed");
+    
+    getUserRequestBean().setMenuModel(menuModel);
 
     FacesContext facesContext = getFacesContext();
     HttpServletRequest request =
@@ -1750,6 +1761,7 @@ public final class UserSessionBean extends FacesBean implements Serializable
         menuModel.setSelectedMid(selectedMid);
       }
     }
+    return menuModel;
   }
 
   private MenuItemCursor getExecutableMenuItem(MenuItemCursor menuItem)
@@ -1861,13 +1873,13 @@ public final class UserSessionBean extends FacesBean implements Serializable
     out.writeObject(theme);
     out.writeObject(lastPageLanguage);
     out.writeObject(workspaceId);
-    String mid = null;
-    if (menuModel != null)
-    {
-      mid = menuModel.getSelectedMid();
-    }
-    if (mid == null) mid = "1"; // dummy nodeId
-    out.writeObject(mid);
+//    String mid = null;
+//    if (menuModel != null)
+//    {
+//      mid = menuModel.getSelectedMid();
+//    }
+//    if (mid == null) mid = "1"; // dummy nodeId
+//    out.writeObject(mid);
   }
 
   private void readObject(java.io.ObjectInputStream in)
@@ -1890,8 +1902,8 @@ public final class UserSessionBean extends FacesBean implements Serializable
     theme = (String)in.readObject();
     lastPageLanguage = (String)in.readObject();
     workspaceId = (String)in.readObject();
-    selectedMid = (String)in.readObject(); // lazy loading
-    fontSizes = new HashMap<>();
+//    selectedMid = (String)in.readObject(); // lazy loading
+//    fontSizes = new HashMap<>();
   }
 
 

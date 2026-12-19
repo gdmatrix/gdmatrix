@@ -106,7 +106,9 @@ public class CMSListener implements PhaseListener
   private int clientSecurePort;
   private final WebAuditor webAuditor = new WebAuditor();
   private final HashSet<String> pathExceptions = new HashSet<>();
-  private static final Pattern WEB_PATTERN = Pattern.compile("^/web/[0-9]+$");  
+  private static final Pattern WEB_PATTERN = Pattern.compile("^/web/[0-9]+$");
+  
+  private int counter = 0;
 
   public CMSListener()
   {
@@ -122,6 +124,10 @@ public class CMSListener implements PhaseListener
   {
     if (pe.getPhaseId().equals(PhaseId.RESTORE_VIEW))
     {
+       System.out.println("\n\nBEGIN %s ===================================="
+         .formatted(++counter));
+      System.out.println("\n>>>> Phase " + pe.getPhaseId() + " ---------------------------------");      
+      
       forcedLanguage = MatrixConfig.getProperty(FORCED_LANGUAGE_PROP);
       if (forcedLanguage == null) forcedLanguage = "ca";
 
@@ -166,7 +172,7 @@ public class CMSListener implements PhaseListener
 
       UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
       session = request.getSession();
-
+      
       try
       {
         // restore request charset encoding
@@ -214,16 +220,21 @@ public class CMSListener implements PhaseListener
     }
     else if (pe.getPhaseId().equals(PhaseId.RENDER_RESPONSE))
     {
+      UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
+      
       FacesContext context = FacesContext.getCurrentInstance();
       if (!context.getResponseComplete())
       {
-        UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
         ExternalContext externalContext = context.getExternalContext();
         HttpServletResponse response =
           (HttpServletResponse)externalContext.getResponse();
         response.setHeader(HttpUtils.X_USER_HEADER, userSessionBean.getUserId());
-        System.out.println("\n>>>> Render ---------------------------------\n");
+        System.out.println("\n>>>> Phase " + pe.getPhaseId() + " ---------------------------------");
       }
+    }
+    else
+    {
+      System.out.println("\n>>>> Phase " + pe.getPhaseId() + " ---------------------------------");      
     }
   }
 
@@ -232,14 +243,16 @@ public class CMSListener implements PhaseListener
   {
     if (pe.getPhaseId().equals(PhaseId.RENDER_RESPONSE))
     {
+      UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
       FacesContext context = FacesContext.getCurrentInstance();
       if (!context.getResponseComplete())
       {
-        UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
         userSessionBean.setLastPageLanguage(
           context.getViewRoot().getLocale().getLanguage());
         webAuditor.logRequest(userSessionBean, context);
       }
+      System.out.println("\n>>>> After Phase userSessionBean.selectedMid: " + userSessionBean.getSelectedMid());
+      System.out.println("\nEND ======================================");   
     }
   }
 
@@ -306,11 +319,6 @@ public class CMSListener implements PhaseListener
     if (request.getAttribute(FORWARD_REQUEST_URI) != null) return null;
 
     MenuItemCursor menuItem = null;
-
-    if (userSessionBean.getWorkspaceId() == null)
-    {
-      userSessionBean.initDefaultWorkspaceId();
-    }
 
     String workspaceId = (String)request.getParameter(WORKSPACEID_PARAM);
     if (workspaceId != null) // change workspace
@@ -670,7 +678,7 @@ public class CMSListener implements PhaseListener
     {
       String redirectionCount = request.getParameter(REDIR_COUNT_PARAM);
       return (redirectionCount != null ?
-        Math.max(0, Integer.valueOf(redirectionCount)) : 0);
+        Math.max(0, Integer.parseInt(redirectionCount)) : 0);
     }
     catch (NumberFormatException ex)
     {
