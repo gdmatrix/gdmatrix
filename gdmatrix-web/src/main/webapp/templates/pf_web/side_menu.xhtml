@@ -25,7 +25,8 @@
                       rendered="#{item.action != 'url'}"
                       onclick="hideDialogPanel('side_menu_panel')"
                       styleClass="page_link #{item.selected ? 'selected' : ''}"
-                      pt:aria-current="#{item.selected ? 'page' : 'false'}">
+                      pt:aria-current="#{item.selected ? 'page' : 'false'}"
+                      target="#{item.target}">
                 <ui:fragment rendered="#{item.directProperties.icon != null}">
                   <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                 </ui:fragment>
@@ -37,7 +38,8 @@
               <p:link href="#{item.properties.url}"
                       rendered="#{item.action == 'url'}"
                       onclick="hideDialogPanel('side_menu_panel')"
-                      target="#{item.properties.target == null ? '_self' : item.properties.target}">
+                      styleClass="#{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}"
+                      target="#{item.target}">
                 <ui:fragment rendered="#{item.directProperties.icon != null}">
                   <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                 </ui:fragment>

@@ -38,15 +38,18 @@
           <p:link href="#{request.contextPath}/web/#{item.mid}"
                   rendered="#{item.action != 'url'}"
                   onclick="scrollUp()"
-                  styleClass="page_link">
+                  styleClass="page_link"
+                  target="#{item.target}">
             <ui:fragment rendered="#{item.directProperties.icon != null}">
               <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
             </ui:fragment>
             #{applicationBean.translate(item.label)}
           </p:link>
           <p:link href="#{item.properties.url}"
-                  rendered="#{item.action == 'url'}"
-                  target="#{item.properties.target == null ? '_self' : item.properties.target}">
+                  rendered="#{item.action == 'url'}" 
+                  onclick="scrollUp()"
+                  styleClass="#{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}"
+                  target="#{item.target}">
             <ui:fragment rendered="#{item.directProperties.icon != null}">
               <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
             </ui:fragment>
@@ -68,12 +71,15 @@
             <p:link href="#{request.contextPath}/web/#{item.mid}"
                     rendered="#{item.action != 'url'}"
                     onclick="scrollUp()"
-                    styleClass="page_link">
+                    styleClass="page_link"
+                    target="#{item.target}">
               #{applicationBean.translate(item.label)}
             </p:link>
             <p:link href="#{item.properties.url}"
                     rendered="#{item.action == 'url'}"
-                    target="#{item.properties.target == null ? '_self' : item.properties.target}">
+                    onclick="scrollUp()"
+                    styleClass="#{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}"
+                    target="#{item.target}">
               #{applicationBean.translate(item.label)}
               <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
                 <i class="external pi pi-external-link" aria-hidden="true" />

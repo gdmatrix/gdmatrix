@@ -144,6 +144,45 @@ public class TemplateBean extends WebBean implements Serializable
     }
   }
 
+  // Tells if the url is a page of this site (/web/<mid> or /go.faces?xmid=<mid>)
+  // that can be shown by AJAX: the node exists and has its own content.
+  // Nodes that need a full page load (login, certificate) have a target.
+  public boolean isPageUrl(String url)
+  {
+    if (url == null) return false;
+    try
+    {
+      URI uri = new URI(url.trim());
+      String host = uri.getHost();
+      if (host != null &&
+        !host.equalsIgnoreCase(getExternalContext().getRequestServerName()))
+        return false;
+      String mid = null;
+      String path = uri.getPath();
+      if (path != null && path.matches("/web/[0-9]+"))
+      {
+        mid = path.substring(5);
+      }
+      else if ("/go.faces".equals(path) && uri.getQuery() != null)
+      {
+        for (String param : uri.getQuery().split("&"))
+        {
+          if (param.startsWith("xmid=")) mid = param.substring(5);
+        }
+      }
+      if (mid == null) return false;
+
+      MenuItemCursor menuItem = UserSessionBean.getCurrentInstance().
+        getMenuModel().getMenuItemByMid(mid); // fails if it is missing or hidden
+      String action = menuItem.getAction();
+      return action != null && action.startsWith("#{");
+    }
+    catch (Exception ex)
+    {
+      return false;
+    }
+  }
+
   public List<MenuItemCursor> getHighlightedItems()
   {
     if (isHighlightedItemsReloadRequired())

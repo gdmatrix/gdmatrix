@@ -79,7 +79,7 @@ function hasModifierKey(event)
   return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 }
 
-// Links to a page of this site (.page_link, /web/<mid>?params): a plain click
+// Links to a page of this site (.page_link, /web/<mid>?params or /go.faces?xmid=<mid>&params): a plain click
 // shows it by AJAX and closes the menus; with a modifier key the browser opens it (new tab, ...)
 function onPageLinkClick(event)
 {
@@ -87,12 +87,16 @@ function onPageLinkClick(event)
   const link = event.target.closest("a");
   if (!link?.closest(".page_link")) return;
   if (event.button !== 0 || hasModifierKey(event)) return;
+  if (link.target) return; // The node has a target; the browser opens it;
   const url = new URL(link.href);
-  const match = url.pathname.match(/^\/web\/([^/]+)$/);
-  if (url.origin !== location.origin || !match) return;
+  if (url.origin !== location.origin) return;
+  let mid = url.pathname.match(/^\/web\/([^/]+)$/)?.[1];
+  if (!mid && url.pathname === "/go.faces") mid = url.searchParams.get("xmid");
+  if (!mid) return;
+  url.searchParams.delete("xmid"); // the server would take it as a page change
 
   event.preventDefault();
-  const parameters = { mid: match[1] };
+  const parameters = { mid: mid };
   for (const [name, value] of url.searchParams) parameters[name] = value;
   doMenuLayout();
   contentFocusPending = true;

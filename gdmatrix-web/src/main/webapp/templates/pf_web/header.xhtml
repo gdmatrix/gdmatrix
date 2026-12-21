@@ -71,7 +71,8 @@
 
                   <p:link href="#{request.contextPath}/web/#{item.mid}"
                           rendered="#{item.action != 'url'}"
-                          styleClass="entry nav page_link">
+                          styleClass="entry nav page_link"
+                          target="#{item.target}">
                     <ui:fragment rendered="#{item.directProperties.icon != null}">
                       <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                     </ui:fragment>
@@ -79,9 +80,9 @@
                   </p:link>
                   <p:link href="#{item.properties.url}"
                           rendered="#{item.action == 'url'}"
-                          styleClass="entry nav"
+                          styleClass="entry nav #{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}"
                           onclick="hideDialogPanel('main_menu_panel')"
-                          target="#{item.properties.target == null ? '_self' : item.properties.target}">
+                          target="#{item.target}">
                     <ui:fragment rendered="#{item.directProperties.icon != null}">
                       <i class="ui-icon #{item.directProperties.icon} mr-1" aria-hidden="true" />
                     </ui:fragment>
@@ -100,12 +101,13 @@
                   <div class="mega_section_head">
                     <p:link href="#{request.contextPath}/web/#{item.mid}"
                             rendered="#{item.action != 'url'}"
-                            styleClass="mega_see_all page_link">
+                            styleClass="mega_see_all page_link"
+                            target="#{item.target}">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
                     </p:link>
                     <p:link href="#{item.properties.url}" rendered="#{item.action == 'url'}"
-                            target="#{item.properties.target == null ? '_self' : item.properties.target}"
-                            onclick="doMenuLayout()" styleClass="mega_see_all">
+                            target="#{item.target}"
+                            onclick="doMenuLayout()" styleClass="mega_see_all #{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
                       <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
                         <i class="external pi pi-external-link" aria-hidden="true" />
@@ -151,12 +153,13 @@
                   <div class="mega_column_head">
                     <p:link href="#{request.contextPath}/web/#{item.mid}"
                             rendered="#{item.action != 'url'}"
-                            styleClass="mega_see_all page_link">
+                            styleClass="mega_see_all page_link"
+                            target="#{item.target}">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
                     </p:link>
                     <p:link href="#{item.properties.url}" rendered="#{item.action == 'url'}"
-                            target="#{item.properties.target == null ? '_self' : item.properties.target}"
-                            onclick="doMenuLayout()" styleClass="mega_see_all">
+                            target="#{item.target}"
+                            onclick="doMenuLayout()" styleClass="mega_see_all #{templateBean.isPageUrl(item.properties.url) ? 'page_link' : ''}">
                       <span>#{webBundle.seeAllOf} &#171;#{applicationBean.translate(item.label)}&#187;</span>
                       <ui:fragment rendered="#{templateBean.isExternalUrl(item.properties.url)}">
                         <i class="external pi pi-external-link" aria-hidden="true" />
