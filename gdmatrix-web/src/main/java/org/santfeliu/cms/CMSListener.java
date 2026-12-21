@@ -336,7 +336,8 @@ public class CMSListener implements PhaseListener
     menuModel.setAllVisible(true);
 
     // access by /web/<mid>
-    String path = request.getRequestURI();
+    String path = removeJsessionIdFromUri(request.getRequestURI());
+    System.out.println("Path:" + path);
     if (WEB_PATTERN.matcher(path).matches())
     {
       String mid = path.substring(5);
@@ -404,6 +405,16 @@ public class CMSListener implements PhaseListener
     menuModel.setAllVisible(false);
 
     return menuItem;
+  }
+
+  private static String removeJsessionIdFromUri(String requestUri) 
+  {
+    if (requestUri == null) 
+    {
+      return null;
+    }
+    int start = requestUri.toLowerCase().indexOf(";jsessionid=");
+    return (start == -1) ? requestUri : requestUri.substring(0, start);
   }
 
   private void executeRequestedMenuItem(FacesContext context,
