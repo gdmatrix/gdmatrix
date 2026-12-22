@@ -87,7 +87,6 @@ body .procedure_view .ui-panel-content
 {
   .ui-panel.procedure_view
   {
-    position:absolute;
     top:0;
     bottom: 0;
     z-index: 10 !important;
