@@ -120,4 +120,11 @@ public class NewQuery extends DataQuery<NewView>
       NewsModuleBean.getPort(credentials.getUserId(), credentials.getPassword());
     return client.findNewViewsFromCache(filter);
   }  
+  
+  public int count()
+  {
+    NewsManagerClient client = 
+      NewsModuleBean.getPort(credentials.getUserId(), credentials.getPassword());
+    return client.countNewsFromCache(filter);    
+  }
 }

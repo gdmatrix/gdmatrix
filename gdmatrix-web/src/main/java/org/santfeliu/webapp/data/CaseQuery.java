@@ -185,6 +185,25 @@ public class CaseQuery extends DataQuery<Case>
     return port.findCases(filter);
   }
   
+  public int count()
+  {
+    return count(false);
+  }
+  
+  public int count(boolean runAsAdmin)
+  {
+    String userId = runAsAdmin ? 
+      MatrixConfig.getProperty("adminCredentials.userId") : 
+      credentials.getUserId();
+    String password = runAsAdmin ?
+      password = MatrixConfig.getProperty("adminCredentials.password") :
+      credentials.getPassword();
+    
+    CaseManagerPort port = CasesModuleBean.getPort(userId, password);
+    
+    return port.countCases(filter);    
+  }
+  
   public Case load(String caseId)
   {
     return load(caseId, false);

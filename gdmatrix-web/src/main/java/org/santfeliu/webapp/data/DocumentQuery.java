@@ -138,4 +138,11 @@ public class DocumentQuery extends DataQuery<Document>
         .getClient(credentials.getUserId(), credentials.getPassword());
       return client.findDocuments(filter); 
   }  
+  
+  public int count()
+  {  
+    DocumentManagerClient client = DocModuleBean
+        .getClient(credentials.getUserId(), credentials.getPassword());
+      return client.countDocuments(filter); 
+  }   
 }

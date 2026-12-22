@@ -117,5 +117,12 @@ public class EventQuery extends DataQuery<EventView>
     AgendaManagerClient client = 
       AgendaModuleBean.getClient(credentials.getUserId(), credentials.getPassword());
     return client.findEventViews(filter);
+  } 
+  
+  public int count()
+  {          
+    AgendaManagerClient client = 
+      AgendaModuleBean.getClient(credentials.getUserId(), credentials.getPassword());
+    return client.countEvents(filter);
   }  
 }
