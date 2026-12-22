@@ -1873,13 +1873,7 @@ public final class UserSessionBean extends FacesBean implements Serializable
     out.writeObject(theme);
     out.writeObject(lastPageLanguage);
     out.writeObject(workspaceId);
-//    String mid = null;
-//    if (menuModel != null)
-//    {
-//      mid = menuModel.getSelectedMid();
-//    }
-//    if (mid == null) mid = "1"; // dummy nodeId
-//    out.writeObject(mid);
+    out.writeObject(fontSizes);
   }
 
   private void readObject(java.io.ObjectInputStream in)
@@ -1902,9 +1896,6 @@ public final class UserSessionBean extends FacesBean implements Serializable
     theme = (String)in.readObject();
     lastPageLanguage = (String)in.readObject();
     workspaceId = (String)in.readObject();
-//    selectedMid = (String)in.readObject(); // lazy loading
-//    fontSizes = new HashMap<>();
+    fontSizes = (HashMap<String, String>)in.readObject();
   }
-
-
 }
