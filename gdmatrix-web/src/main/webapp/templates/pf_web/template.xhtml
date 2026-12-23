@@ -54,6 +54,10 @@
     <!-- Assistant thread remembered in this tab, after a full page load -->
     <p:remoteCommand name="restoreAssistantThread" action="#{threadsBean.changeThread(param.threadId)}"
                      process="@this" update="@form:assistant_panel @form:input_panel" />
+    <!-- From the assistant setup back to the conversation -->
+    <p:remoteCommand name="showAssistantThreads" action="#{assistantBean.showThreads}"
+                     process="@this" update="@form:assistant_panel"
+                     oncomplete="sizeAssistantForPage(); focusPageContent()" />
     
     <script>
       setupPopupListener();

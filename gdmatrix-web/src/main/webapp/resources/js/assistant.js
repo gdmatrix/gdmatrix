@@ -225,6 +225,9 @@ function sendMessage()
 
 async function showResponse(threadId)
 {
+  // no conversation on screen (setup view, thread editor)
+  if (!document.querySelector(".message_list")) return;
+
   if (!window.assistantListening)
   {
     window.assistantListening = true;
@@ -471,7 +474,7 @@ function changeWindowSize(size)
   
   if (window.PF && PrimeFaces.widgets["wsmOverlay"])
   {
-    PF("wsmOverlay").hide();
+    closeWsm();
   }
 }
 
@@ -480,7 +483,49 @@ function updateWsmSelection(size)
   document.querySelectorAll(".wsm-item").forEach(function(item)
   {
     item.classList.toggle("wsm-selected", item.dataset.size === size);
+    item.setAttribute("aria-pressed", item.dataset.size === size);
   });
+}
+
+// opened with the keyboard
+function onWsmShow()
+{
+  const button = document.querySelector(".wsm-toggle-btn");
+  button.setAttribute("aria-expanded", "true");
+  if (document.activeElement === button)
+  {
+    document.querySelector(".wsm-item.wsm-selected").focus();
+  }
+}
+
+function onWsmHide()
+{
+  document.querySelector(".wsm-toggle-btn").setAttribute("aria-expanded", "false");
+}
+
+// the focus goes to the button
+function closeWsm()
+{
+  const focusInside = document.activeElement.closest(".wsm-list");
+  PF("wsmOverlay").hide();
+  if (focusInside) document.querySelector(".wsm-toggle-btn").focus();
+}
+
+function onWsmKeyDown(event)
+{
+  const items = [...document.querySelectorAll(".wsm-item")];
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (step)
+  {
+    event.preventDefault();
+    const index = items.indexOf(document.activeElement) + step;
+    items[(index + items.length) % items.length].focus();
+  }
+  else if (event.key === "Escape" || event.key === "Tab")
+  {
+    event.preventDefault();
+    closeWsm();
+  }
 }
 
 function getAssistantSize()

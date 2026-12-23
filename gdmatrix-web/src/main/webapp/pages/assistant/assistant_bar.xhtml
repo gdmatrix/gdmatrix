@@ -30,9 +30,11 @@
       <div class="ab-left">
         <c:if test="#{userSessionBean.selectedMenuItem.properties.assistantBarEnabled != 'true'}" >
           <p:commandButton id="wsmToggleBtn" type="button"
-                           title="Window Size Menu"
+                           title="#{assistantBundle.windowSize}" pt:aria-label="#{assistantBundle.windowSize}"
+                           pt:aria-expanded="false"
                            icon="pi pi-bars" styleClass="ui-button-icon-only wsm-toggle-btn"
-                           onmousedown="toggleWsm(event)" />
+                           onmousedown="toggleWsm(event)"
+                           onclick="if (!event.detail) toggleWsm(event)" />
         <!-- Suggestions (disabled for now) -->
         <p:commandButton type="button"
                          title="Suggested questions"
@@ -71,33 +73,41 @@
                     widgetVar="wsmOverlay"
                     dismissable="true" 
                     dynamic="false"
+                    onShow="onWsmShow()" onHide="onWsmHide()"
                     appendTo="@(body)"
                     my="left bottom-10" 
                     at="left top"
                     styleClass="wsm-panel-overlay">
       
       <div class="wsm-title">#{assistantBundle.windowSize}</div>
-      <ul class="wsm-list" style="margin: 0; padding: 0; list-style: none;">
-        <li class="wsm-item" data-size="full" onclick="changeWindowSize('full')">
-          <span class="wsm-icon wsm-icon-full">
-            <i class="pi pi-window-maximize"></i>
-          </span>
-          <span class="wsm-label">#{assistantBundle.windowSizeFull}</span>
-          <span class="wsm-check"><i class="pi pi-check"></i></span>
+      <ul class="wsm-list" style="margin: 0; padding: 0; list-style: none;"
+          onkeydown="onWsmKeyDown(event)">
+        <li>
+          <button type="button" class="wsm-item" data-size="full" onclick="changeWindowSize('full')">
+            <span class="wsm-icon wsm-icon-full" aria-hidden="true">
+              <i class="pi pi-window-maximize"></i>
+            </span>
+            <span class="wsm-label">#{assistantBundle.windowSizeFull}</span>
+            <span class="wsm-check" aria-hidden="true"><i class="pi pi-check"></i></span>
+          </button>
         </li>
-        <li class="wsm-item" data-size="half" onclick="changeWindowSize('half')">
-          <span class="wsm-icon wsm-icon-half">
-            <span class="wsm-icon-half-box"><span class="wsm-icon-half-fill"></span></span>
-          </span>
-          <span class="wsm-label">#{assistantBundle.windowSizeHalf}</span>
-          <span class="wsm-check"><i class="pi pi-check"></i></span>
+        <li>
+          <button type="button" class="wsm-item" data-size="half" onclick="changeWindowSize('half')">
+            <span class="wsm-icon wsm-icon-half" aria-hidden="true">
+              <span class="wsm-icon-half-box"><span class="wsm-icon-half-fill"></span></span>
+            </span>
+            <span class="wsm-label">#{assistantBundle.windowSizeHalf}</span>
+            <span class="wsm-check" aria-hidden="true"><i class="pi pi-check"></i></span>
+          </button>
         </li>
-        <li class="wsm-item" data-size="min" onclick="changeWindowSize('min')">
-          <span class="wsm-icon wsm-icon-min">
-            <i class="pi pi-window-minimize"></i>
-          </span>
-          <span class="wsm-label">#{assistantBundle.windowSizeMin}</span>
-          <span class="wsm-check"><i class="pi pi-check"></i></span>
+        <li>
+          <button type="button" class="wsm-item" data-size="min" onclick="changeWindowSize('min')">
+            <span class="wsm-icon wsm-icon-min" aria-hidden="true">
+              <i class="pi pi-window-minimize"></i>
+            </span>
+            <span class="wsm-label">#{assistantBundle.windowSizeMin}</span>
+            <span class="wsm-check" aria-hidden="true"><i class="pi pi-check"></i></span>
+          </button>
         </li>
       </ul>
     </p:overlayPanel>

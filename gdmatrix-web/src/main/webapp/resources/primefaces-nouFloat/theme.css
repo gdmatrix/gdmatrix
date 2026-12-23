@@ -89,8 +89,8 @@
   --border-radius:var(--fl-radius);
   --border-radius-bg:var(--fl-radius-lg);
   /* ---- spacing & motion -------------------------------------------------- */
-  --fl-control-padding-y:.375rem;
   /* top and bottom padding of every field and button: it gives their common height */
+  --fl-control-padding-y:.375rem;
   --fl-overlay-padding:6px;
   --fl-transition:160ms cubic-bezier(.2, .7, .3, 1);
   --focus-ring:0 0 0 3px rgba(171, 10, 83, 0.20);

@@ -109,9 +109,9 @@ let contentFocusPending = false;
 function focusPageContent()
 {
   if (!contentFocusPending) return;
-  contentFocusPending = false;
   const content = document.querySelector(".app_content");
-  if (!content) return;
+  if (!content || !content.offsetParent) return; // still hidden by the assistant
+  contentFocusPending = false;
   content.setAttribute("tabindex", "-1");
   content.focus({ preventScroll: true });
 }

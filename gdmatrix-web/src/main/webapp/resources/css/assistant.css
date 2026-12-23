@@ -743,6 +743,11 @@ body.asst-full .assistant-bar
 }
 
 .wsm-panel-overlay .wsm-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 10px;

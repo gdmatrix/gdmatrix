@@ -77,7 +77,7 @@
       switchAssistantForPage();
       // Assistant size for the new page (on the first load, the header's
       // load handler does it once the assistant exists)
-      if (document.readyState === "complete") sizeAssistantForPage();
+      if (document.readyState === "complete") updateAssistantForPage();
       
     // Publishes the breadcrumb height so the side panels start below it
     var breadcrumb = document.querySelector(".nav_path_panel");

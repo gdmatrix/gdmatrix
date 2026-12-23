@@ -11,7 +11,8 @@
   <h:outputScript library="js" name="assistant.js" />
   <h:outputScript library="js" name="markdown.js" />
   
-  <h:panelGroup layout="block" id="assistant_panel" styleClass="flex flex-column h-full assistant_container">
+  <h:panelGroup layout="block" id="assistant_panel"
+                styleClass="flex flex-column h-full assistant_container assistant_view_#{assistantBean.view}">
     <ui:include src="/pages/assistant/#{assistantBean.view}.xhtml" />  
     <ui:include src="/pages/assistant/assistants_dialog.xhtml" />
 

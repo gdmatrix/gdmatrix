@@ -303,6 +303,7 @@
             contentPanel.classList.toggle("hidden",
               !off && document.body.classList.contains("asst-full"));
           }
+          if (!off) showLastMessages();
         }
 
         function toggleAssistantVisibility(event)
@@ -356,7 +357,6 @@
         
         function syncThreadsPanel(size)
         {
-          if(!PrimeFaces.widgets["threadsPanel"]) return;
           if (size === "full")
           {
             var container = document.querySelector(".assistant_container");
@@ -368,14 +368,25 @@
           }
         }
         
+        // A conversation painted while the panel was hidden could not scroll and
+        // is still at the top: show its end. One already read keeps its place.
+        function showLastMessages()
+        {
+          var list = document.querySelector(".message_list");
+          if (list ? list.scrollTop === 0 : false) scrollMessages();
+        }
+
         // Shows the assistant panel at the given size: full, half or min
         function setAssistantPanel(size)
         {
+          var panel = document.querySelector(".assistant_panel");
+          var wasHidden = panel.classList.contains("hidden");
           document.querySelector(".content_footer").classList.toggle("hidden", size === "full");
-          document.querySelector(".assistant_panel").classList.toggle("hidden", size === "min");
+          panel.classList.toggle("hidden", size === "min");
 
           setAssistantSize(size);
           syncThreadsPanel(size);
+          if (wasHidden) showLastMessages();
           if (typeof updateWsmSelection === "function") updateWsmSelection(size);
         }
 
@@ -418,10 +429,34 @@
           restoreAssistantThread([{ name: "threadId", value: threadId }]);
         }
 
+        function isAssistantSetup()
+        {
+          return !!document.querySelector(".assistant_panel .assistant_view_assistant");
+        }
+
+        // The setup is only for full screen: a new page goes back to the conversation
+        // first, and showAssistantThreads sizes the panel once it is there.
+        function updateAssistantForPage()
+        {
+          if (!isAssistantSetup()) return sizeAssistantForPage();
+
+          // wait until the whole response is applied
+          setTimeout(function()
+          {
+            if (isAssistantSetup()) showAssistantThreads();
+            else sizeAssistantForPage();
+          }, 0);
+        }
+
         // Size the page asks for: half on content pages, min on full width pages.
+        // On mobile it stays as it is, except in full screen: it would hide the page.
         function sizeAssistantForPage()
         {
-          if (window.matchMedia("(max-width: 800px)").matches) return;
+          if (window.matchMedia("(max-width: 800px)").matches)
+          {
+            if (document.body.classList.contains("asst-full")) setAssistantPanel("min");
+            return;
+          }
 
           var pageFull = document.body.classList.contains("page-full");
           setAssistantPanel(pageFull || getAssistantChoice() === "min" ? "min" : "half");
@@ -472,16 +507,21 @@
           restoreRememberedThread();
 
           updateAssistantButton();
-          // Publish the actual height of the floating bar in --dock-height.
+          // Publish the actual height of the floating bar in --dock-height. If the
+          // conversation was at its end, it stays there when the bar grows.
           var dock = document.querySelector(".assistant-dock");
           if (dock && window.ResizeObserver)
           {
             new ResizeObserver(function(entries){
+              var list = document.querySelector(".message_list");
+              var atEnd = list ? list.scrollHeight - list.scrollTop - list.clientHeight <= 2 : false;
               document.body.style.setProperty("--dock-height", entries[0].target.offsetHeight + "px");
+              if (atEnd) scrollMessages();
             }).observe(dock);
           }
 
-          // Publish the scrollbar width of the content in --content-scrollbar. To align the minimized assitatn with the footer
+          // Publish the scrollbar width of the content in --content-scrollbar, to align
+          // the minimized assistant with the footer
           var contentFooter = document.querySelector(".content_footer");
           if (contentFooter && window.ResizeObserver)
           {

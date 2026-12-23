@@ -361,6 +361,13 @@ public class AssistantBean extends WebBean implements Serializable
     threadsBean.setEditionEnabled(false);
   }
 
+  // back to the conversation as it is, without interrupting the answer
+  public void showConversation()
+  {
+    setView("threads");
+    threadsBean.repaintThread();
+  }
+
   public void showThreads()
   {
     setView("threads");

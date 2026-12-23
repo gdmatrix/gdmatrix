@@ -61,9 +61,9 @@
   /* Page */
   --content-max-width: 1100px; /* the content box only */
   --page-full-max-width: 100vw; /* full width pages (start page, maps); no limit = 100vw */
-  --layout-column-width: 400px; /* both side columns (side menu and assistant), always the same (400 + 500 + 400) */
+  --layout-column-width: 400px; /* both side columns (side menu and assistant), always the same */
   /* before: relative columns (same breakpoints)
-  --layout-column-width: clamp(320px, 24vw, 400px); */
+  --layout-column-width: clamp(320px, 24vw, 350px); */
   --layout-side-width: var(--layout-column-width);      /* 0 when the side menu is a drawer */
   --layout-assistant-width: var(--layout-column-width); /* 0 when the assistant is stacked below (mobile) */
   --layout-content-width: min(var(--content-max-width), calc(100vw - 2 * var(--layout-side-width)));
@@ -126,7 +126,8 @@
   --assistant-track: color-mix(in srgb, var(--text-color) 7%, var(--surface-card)); /* light grey: avatars, tool and code blocks */
   --assistant-error-tint: color-mix(in srgb, var(--red-500) 10%, transparent);
   --assistant-threads-margin-bottom: var(--layout-gap);
-  --assistant-bar-fade: linear-gradient(var(--surface-card) 60%, transparent); /* behind the floating bar */
+  --assistant-bar-veil: color-mix(in srgb, var(--surface-card) 80%, transparent); /* the messages show through, around the buttons */
+  --assistant-bar-fade: linear-gradient(var(--surface-card), var(--assistant-bar-veil) 1rem 60%, transparent); /* behind the floating bar */
   --assistant-bar-fade-height: 4.5rem;
   /* bar */
   --ab-border: none;
@@ -150,9 +151,6 @@
   --assistant-role-size: var(--font-size-base);
   --assistant-role-color: var(--text-color-secondary);
   --assistant-user-direction: row-reverse;
-  --assistant-user-align: flex-end;
-  --assistant-user-margin-left: 0;
-  --assistant-user-margin-right: .5rem;
   --assistant-user-bubble-background: var(--primary-tint);
   --assistant-user-bubble-padding: .6rem .85rem;
   --assistant-user-bubble-radius: var(--radius-lg) 6px var(--radius-lg) var(--radius-lg);
@@ -936,6 +934,82 @@ body.page-full.side-off .side_menu_container
   z-index: 150 !important;
 }
 
+/* while the assistant answers (typing dots visible, see isInProgress in
+   assistant.js): without the floating bar and its fade */
+.assistant_main:has(.dot-typing:not(.invisible)) > .fit_buttons,
+.assistant_main:has(.dot-typing:not(.invisible))::before
+{
+  visibility: hidden;
+}
+
+/* messages: avatar and name in one line, the text below at full width */
+.assistant_panel .message
+{
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.assistant_panel .message > .flex-grow-1
+{
+  display: contents !important; /* the name and the text are items of the message (PrimeFlex sets .flex with !important) */
+}
+
+.assistant_panel .message > .flex-grow-1 > :first-child
+{
+  flex: 1 0 calc(100% - var(--assistant-avatar-size) - 0.5rem); /* fills the line of the avatar */
+}
+
+.assistant_panel .message.USER > .flex-grow-1 > :first-child
+{
+  text-align: right;
+}
+
+.assistant_panel .message .content
+{
+  min-width: 0;
+}
+
+.assistant_panel .message .html > :first-child
+{
+  margin-top: 0;
+}
+
+.assistant_panel .message .html > :last-child
+{
+  margin-bottom: 0;
+}
+
+.assistant_panel .message .html :is(ul, ol)
+{
+  padding-left: 1.5rem;
+}
+
+.assistant_panel .message .html table
+{
+  display: block; /* a wide table scrolls by itself, with whole words */
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  border-collapse: collapse;
+}
+
+.assistant_panel .message .html :is(th, td)
+{
+  padding: 0.25rem 1rem 0.25rem 0;
+  vertical-align: top;
+}
+
+.assistant_panel .message .html :is(th, td):last-child
+{
+  padding-right: 0;
+}
+
+.assistant_panel .message .html th
+{
+  text-align: left;
+}
+
 /* full screen: the panel takes the free space */
 body.asst-full .assistant_panel
 {
@@ -998,16 +1072,42 @@ body.asst-full.threads-closed .assistant-dock
   --threads-width: 0px;
 }
 
-/* The panel reserves the actual dock space so messages remain always visible */
+/* The panel reserves the actual dock space: the conversation ends right on the bar */
 body.asst-half .assistant_panel
 {
-  padding-bottom: calc(var(--dock-height, 80px) + 2 * var(--assistant-inset));
+  padding-bottom: calc(var(--dock-height, 80px) + var(--assistant-inset));
   box-sizing: border-box;
 }
 
 body.asst-full .assistant_main
 {
-  margin-bottom: calc(var(--dock-height, 80px) + 2 * var(--assistant-inset));
+  margin-bottom: calc(var(--dock-height, 80px) + var(--assistant-inset));
+}
+
+.assistant_panel .assistant_main
+{
+  padding-bottom: 0 !important; /* over p-2 */
+}
+
+/* on low windows (phones in landscape) the bar leaves room for the conversation */
+@media (max-height: 560px)
+{
+  .assistant-dock .ab-input-row .ui-inputtextarea
+  {
+    max-height: 20vh;
+  }
+}
+
+/* short fade where the conversation meets the bar */
+.assistant_panel .message_list
+{
+  mask-image: linear-gradient(to top, transparent, #000 1rem);
+}
+
+.assistant_panel .dot-typing
+{
+  margin-top: -0.5rem; /* nearer to the last message than to the bar */
+  margin-bottom: 1.5rem; /* above the fade */
 }
 
 @media (max-width: 723px)
@@ -1262,7 +1362,7 @@ body.asst-min:not(.asst-off) .content_footer:not(.minimal) .app_footer
 
 /* ======================================================================== */
 /* SIDE MENU AS DRAWER (window up to 1359px): no left column. 1360px = the
-   two columns and the minimum content (350 + 660 + 350). Independent of the
+   two columns and the minimum content (400 + 560 + 400). Independent of the
    compact mode. */
 /* ======================================================================== */
 
