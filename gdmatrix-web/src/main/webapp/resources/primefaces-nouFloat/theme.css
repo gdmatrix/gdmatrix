@@ -74,7 +74,6 @@
   --fl-shadow-4:0 20px 48px rgba(16, 24, 40, 0.16), 0 6px 14px rgba(16, 24, 40, 0.07), 0 0 0 1px var(--fl-ring);
   --fl-shadow-button:0 1px 2px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(171, 10, 83, 0.18);
   --fl-shadow-button-hover:0 1px 3px rgba(16, 24, 40, 0.12), 0 4px 12px rgba(171, 10, 83, 0.26);
-  --fl-outlined-ring:inset 0 0 0 1.5px var(--fl-tint-2);
   /* ---- shape ------------------------------------------------------------ */
   --fl-radius-sm:6px;
   /* checkboxes, tooltips, small items */
@@ -90,6 +89,8 @@
   --border-radius:var(--fl-radius);
   --border-radius-bg:var(--fl-radius-lg);
   /* ---- spacing & motion -------------------------------------------------- */
+  --fl-control-padding-y:.375rem;
+  /* top and bottom padding of every field and button: it gives their common height */
   --fl-overlay-padding:6px;
   --fl-transition:160ms cubic-bezier(.2, .7, .3, 1);
   --focus-ring:0 0 0 3px rgba(171, 10, 83, 0.20);
@@ -293,7 +294,7 @@ body .ui-resizable-handle{
 body .ui-button{
   margin:0;
   outline:0 none;
-  border:0 none;
+  border:1px solid transparent; /* same height as the fields and the severity buttons */
   border-radius:var(--fl-radius-button);
   background:var(--primary-color);
   color:var(--primary-color-text);
@@ -303,7 +304,6 @@ body .ui-button{
               color var(--fl-transition);
 }
 body .ui-button.ui-state-hover,body .ui-button:enabled:hover{
-  border-color:var(--fl-primary-hover);
   background:var(--fl-primary-hover);
   color:var(--primary-color-text);
   box-shadow:var(--fl-shadow-button-hover);
@@ -315,34 +315,31 @@ body .ui-button.ui-state-focus{
 }
 body .ui-button.ui-state-down{
   background:var(--fl-primary-active);
-  border-color:var(--fl-primary-active);
   color:var(--primary-color-text);
 }
 body .ui-button.ui-state-active,body .ui-button:enabled:active{
-  border-color:var(--fl-primary-active);
   color:var(--primary-color-text);
   background:var(--fl-primary-active);
   box-shadow:var(--fl-shadow-button);
 }
 body .ui-button.ui-button-outlined{
-  border:0 none;
+  border:1px solid var(--fl-tint-2);
   background:transparent;
   color:var(--primary-color);
-  box-shadow:var(--fl-outlined-ring);
+  box-shadow:none;
 }
 body .ui-button.ui-button-outlined.ui-state-hover,body .ui-button.ui-button-outlined:enabled:hover{
   background:var(--fl-tint);
   color:var(--primary-color);
-  box-shadow:var(--fl-outlined-ring), var(--fl-shadow-button-hover)
+  box-shadow:var(--fl-shadow-button-hover)
 }
 body .ui-button.ui-button-outlined.ui-state-active,body .ui-button.ui-button-outlined.ui-state-down{
   background:var(--fl-tint-2);
   color:var(--primary-color);
-  box-shadow:var(--fl-outlined-ring)
+  box-shadow:none
 }
 body .ui-button.ui-button-outlined.ui-button-plain{
-  color:var(--text-color-secondary);
-  border-color:var(--text-color-secondary)
+  color:var(--text-color-secondary)
 }
 body .ui-button.ui-button-outlined.ui-button-plain.ui-state-hover{
   background:var(--fl-tint);
@@ -353,20 +350,18 @@ body .ui-button.ui-button-outlined.ui-button-plain.ui-state-active,body .ui-butt
   color:var(--text-color-secondary)
 }
 body .ui-button.ui-button-flat{
-  border:0 none;
+  border:1px solid transparent;
   background:transparent;
   color:var(--primary-color);
   box-shadow:none;
 }
 body .ui-button.ui-button-flat.ui-state-hover{
-  border-color:rgba(0,0,0,0);
   background:var(--fl-tint);
   color:var(--primary-color);
 }
 body .ui-button.ui-button-flat.ui-state-active,body .ui-button.ui-button-flat.ui-state-down{
   background:var(--fl-tint-2);
   color:var(--primary-color);
-  border-color:rgba(0,0,0,0)
 }
 body .ui-button.ui-button-flat.ui-button-plain{
   color:var(--text-color-secondary)
@@ -380,10 +375,10 @@ body .ui-button.ui-button-flat.ui-button-plain.ui-state-active,body .ui-button.u
   color:var(--text-color-secondary)
 }
 body .ui-button.ui-button-text-only .ui-button-text{
-  padding:.5rem 1rem
+  padding:var(--fl-control-padding-y) 1rem
 }
 body .ui-button.ui-button-text-icon-left .ui-button-text{
-  padding:.5rem 1rem .5rem 2rem
+  padding:var(--fl-control-padding-y) 1rem var(--fl-control-padding-y) 2rem
 }
 body .ui-button.ui-button-text-icon-left .ui-icon{
   position:absolute;
@@ -392,7 +387,7 @@ body .ui-button.ui-button-text-icon-left .ui-icon{
   left:.5rem
 }
 body .ui-button.ui-button-text-icon-right .ui-button-text{
-  padding:.5rem 2rem .5rem 1rem
+  padding:var(--fl-control-padding-y) 2rem var(--fl-control-padding-y) 1rem
 }
 body .ui-button.ui-button-text-icon-right .ui-icon{
   position:absolute;
@@ -400,12 +395,12 @@ body .ui-button.ui-button-text-icon-right .ui-icon{
   margin-top:-0.5rem;
   right:.5rem
 }
+/* circle: the padding gives the height, as in the text buttons, and the width is the same (padding + line + border) */
 body .ui-button.ui-button-icon-only{
-  width:2.357rem;
-  height: 2.357rem;  
+  width:calc(2 * var(--fl-control-padding-y) + 1lh + 2px)
 }
 body .ui-button.ui-button-icon-only .ui-button-text{
-  padding:0 /* else taller than wide */
+  padding:var(--fl-control-padding-y) 0
 }
 body .ui-button.ui-button-icon-only .ui-icon{
   position:absolute;
@@ -537,7 +532,7 @@ body .ui-button-group .ui-button.ui-state-focus{
   z-index:1
 }
 body .ui-button.ui-button-secondary,body .ui-splitbutton.ui-button-secondary > .ui-button,body .ui-menubutton.ui-button-secondary > .ui-button{
-  border:0 none;
+  border:1px solid transparent;
   background:var(--fl-track);
   color:var(--text-color);
   box-shadow:none;
@@ -829,7 +824,7 @@ body .ui-button:focus-visible{
   outline:0 none;
 }
 body .ui-button.ui-button-text,body .ui-button.ui-button-link{
-  border:0 none;
+  border:1px solid transparent;
   background:transparent;
   color:var(--text-color-secondary);
   box-shadow:none;
@@ -895,7 +890,7 @@ body .ui-splitbuttonmenu .ui-splitbuttonmenu-filter-container{
   color:var(--text-color)
 }
 body .ui-splitbuttonmenu .ui-splitbuttonmenu-filter-container .ui-splitbuttonmenu-filter.ui-inputfield{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   width:100%;
   padding-left:2rem
 }
@@ -2471,7 +2466,7 @@ body .ui-tree .ui-tree-filter-container .ui-icon:before{
   content:""
 }
 body .ui-tree .ui-tree-filter-container .ui-inputfield{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   width:100%;
   padding-left:2rem
 }
@@ -2885,7 +2880,7 @@ body .ui-fileupload-simple .ui-icon-plusthick:before{
   }
 }
 body .ui-autocomplete .ui-autocomplete-input.ui-autocomplete-dd-input{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   border-top-right-radius:0;
   border-bottom-right-radius:0
 }
@@ -2906,7 +2901,7 @@ body .ui-autocomplete .ui-autocomplete-dropdown{
   border-bottom-right-radius: var(--border-radius)
 }
 body .ui-autocomplete .ui-autocomplete-dropdown .ui-button-text{
-  padding:.5rem
+  padding:var(--fl-control-padding-y) 0
 }
 body .ui-autocomplete .ui-autocomplete-dropdown .ui-icon{
   font-family:"primeicons" !important;
@@ -2919,7 +2914,7 @@ body .ui-autocomplete .ui-autocomplete-dropdown .ui-icon:before{
   content:""
 }
 body .ui-autocomplete .ui-autocomplete-multiple-container{
-  padding:.25rem .5rem
+  padding:calc(var(--fl-control-padding-y) / 2) .5rem
 }
 body .ui-autocomplete .ui-autocomplete-multiple-container .ui-autocomplete-token{
   padding:1px 0;
@@ -2948,7 +2943,7 @@ body .ui-autocomplete .ui-autocomplete-multiple-container .ui-autocomplete-token
 }
 body .ui-autocomplete .ui-autocomplete-multiple-container .ui-autocomplete-input-token{
   margin:0;
-  padding:.25rem 0;
+  padding:calc(var(--fl-control-padding-y) / 2) 0;
   display:inline-block;
   vertical-align:middle;
   float:none
@@ -3038,7 +3033,7 @@ body .ui-cascadeselect:not(.ui-state-disabled).ui-state-focus{
 body .ui-cascadeselect .ui-cascadeselect-label{
   background:rgba(0,0,0,0);
   border:0 none;
-  padding:.5rem .5rem
+  padding:var(--fl-control-padding-y) .5rem
 }
 body .ui-cascadeselect .ui-cascadeselect-label.ui-placeholder{
   color:var(--fl-text-muted)
@@ -3180,7 +3175,7 @@ body.ui-input-filled .ui-chkbox .ui-chkbox-box.ui-state-active.ui-state-hover,bo
   background:var(--fl-primary-hover)
 }
 body .ui-chips .ui-chips-container{
-  padding:.25rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   background:var(--fl-field);
   border:1px solid transparent;
   border-radius:var(--fl-radius);
@@ -3212,7 +3207,7 @@ body .ui-chips .ui-chips-container .ui-chips-token .ui-chips-token-icon:before{
 }
 body .ui-chips .ui-chips-container .ui-chips-input-token{
   margin:0;
-  padding:.25rem 0
+  padding:0 /* inline: its vertical padding would not count */
 }
 body .ui-chips .ui-chips-container .ui-chips-input-token input{
   font-family:var(--font-family);
@@ -3389,7 +3384,7 @@ body .ui-datepicker .ui-timepicker-div dl dd{
 body .ui-datepicker .ui-timepicker-timeinput input{
   color:var(--text-color);
   background:var(--fl-field);
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   border:1px solid var(--surface-border);
   outline:0 none;
   font-size:1rem;
@@ -3408,7 +3403,7 @@ body .ui-datepicker .ui-timepicker-timeinput input:focus{
   box-shadow:var(--focus-ring)
 }
 body .ui-datepicker .ui-timepicker-timeinput .ui-separator>span{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   font-size:1rem
 }
 body .ui-datepicker .ui-datepicker-buttonpane button,body .ui-datepicker .ui-datepicker-buttonbar button{
@@ -3595,13 +3590,13 @@ body .ui-fluid .ui-trigger-calendar .ui-datepicker-trigger.ui-button{
   width:2.357rem
 }
 body .ui-fluid .ui-trigger-calendar .ui-datepicker-trigger.ui-button .ui-button-text{
-  padding:.5rem
+  padding:var(--fl-control-padding-y) 0
 }
 body .ui-fluid .p-datepicker .ui-datepicker-trigger.ui-button{
   right:0
 }
 body .ui-inplace .ui-inplace-display{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   border-radius: var(--border-radius);
 }
 body .ui-inplace .ui-inplace-display.ui-state-highlight{
@@ -3687,7 +3682,7 @@ body .ui-input-icon-right>.ui-inputfield{
   padding-right:2rem
 }
 body .ui-inputfield{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   outline:0 none;
   font-size:1rem;
   -webkit-appearance:none;
@@ -3746,7 +3741,7 @@ body .ui-inputtextarea{
   transition:background-color var(--fl-transition), box-shadow var(--fl-transition);
 }
 body .ui-inputgroup .ui-inputgroup-addon{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   min-width:2.357rem;
   background:var(--fl-track);
   border:0 none;
@@ -3789,10 +3784,6 @@ body .ui-inputgroup>.ui-button:last-child{
 body .ui-inputgroup>.ui-button:first-child{
   border-top-left-radius:var(--fl-radius-button);
   border-bottom-left-radius:var(--fl-radius-button)
-}
-/* icon-only buttons in a group take the height of the field */
-body .ui-inputgroup>.ui-button.ui-button-icon-only{
-  height:auto
 }
 body .ui-inputgroup>.ui-widget.ui-state-focus,body .ui-inputgroup>.ui-float-label>.ui-widget.ui-state-focus{
   z-index:1
@@ -4132,7 +4123,7 @@ body .ui-selectcheckboxmenu{
   transition:background-color var(--fl-transition), box-shadow var(--fl-transition);
 }
 body .ui-selectcheckboxmenu .ui-selectcheckboxmenu-label-container{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   padding-right:2.357rem;
   display:block;
   background:rgba(0,0,0,0);
@@ -4183,7 +4174,7 @@ body .ui-selectcheckboxmenu.ui-state-error{
   border-color:var(--red-500)
 }
 body .ui-selectcheckboxmenu .ui-selectcheckboxmenu-multiple-container.ui-inputfield{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   padding-right:2.357rem
 }
 body .ui-selectcheckboxmenu .ui-selectcheckboxmenu-multiple-container .ui-selectcheckboxmenu-token{
@@ -4390,7 +4381,7 @@ body .ui-selectonelistbox .ui-selectlistbox-filter-container,body .ui-selectmany
   border-top-right-radius: var(--border-radius)
 }
 body .ui-selectonelistbox .ui-selectlistbox-filter-container .ui-selectlistbox-filter.ui-inputfield,body .ui-selectmanymenu .ui-selectlistbox-filter-container .ui-selectlistbox-filter.ui-inputfield{
-  padding:.5rem .5rem;
+  padding:var(--fl-control-padding-y) .5rem;
   width:100%;
   padding-left:2rem
 }
@@ -4512,7 +4503,7 @@ body .ui-selectonemenu.ui-state-error{
 }
 body .ui-fluid .ui-selectonemenu-label{
   width:calc(100% - 2.357rem);
-  padding:.5rem .5rem
+  padding:var(--fl-control-padding-y) .5rem
 }
 body .ui-fluid .ui-selectonemenu .ui-selectonemenu-trigger{
   width:2.357rem;

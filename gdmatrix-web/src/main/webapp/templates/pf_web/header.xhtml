@@ -53,7 +53,7 @@
         </div>
         <nav class="menu-principal" aria-label="#{webBundle.menu}">
           <sf:treeMenu id="main_menu" var="item" expandDepth="3"
-                       styleClass="main_menu flex-grow-0"
+                       styleClass="main_menu flex-grow-0 mega"
                        baseMid="#{userSessionBean.selectedMenuItem.path[1]}">
             <f:facet name="data">
               <ui:fragment rendered="#{item.rendered}">
@@ -479,6 +479,16 @@
             new ResizeObserver(function(entries){
               document.body.style.setProperty("--dock-height", entries[0].target.offsetHeight + "px");
             }).observe(dock);
+          }
+
+          // Publish the scrollbar width of the content in --content-scrollbar. To align the minimized assitatn with the footer
+          var contentFooter = document.querySelector(".content_footer");
+          if (contentFooter && window.ResizeObserver)
+          {
+            new ResizeObserver(function(){
+              document.body.style.setProperty("--content-scrollbar",
+                (contentFooter.offsetWidth - contentFooter.clientWidth) + "px");
+            }).observe(contentFooter);
           }
           
           var pageBand = document.querySelector(".page_band");
