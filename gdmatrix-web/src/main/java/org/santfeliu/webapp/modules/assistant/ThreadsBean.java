@@ -379,6 +379,8 @@ public class ThreadsBean extends WebBean implements Serializable
     UserSessionBean userSessionBean = UserSessionBean.getCurrentInstance();
     CMSCache cmsCache = ApplicationBean.getCurrentInstance().getCmsCache();
     String userId = userSessionBean.getUserId();
+    String workspaceId = userSessionBean.getMenuModel()
+      .getCWorkspace().getWorkspace().getWorkspaceId();
     String mid = userSessionBean.getSelectedMid();
     String threadId = getThreadId();
     String sessionId = userSessionBean.getSession().getId();
@@ -442,6 +444,7 @@ public class ThreadsBean extends WebBean implements Serializable
           ToolExecutor executor = new ToolExecutor();
           executor.put("cmsCache", cmsCache);
           executor.put("userId", userId);
+          executor.put("workspaceId", workspaceId);
           executor.put("mid", mid);
           executor.put("threadId", threadId);
           executor.put("simulation", simulationEnabled);
