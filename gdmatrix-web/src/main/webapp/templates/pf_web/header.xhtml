@@ -407,22 +407,38 @@
           catch (e) {}
         }
 
+        var userLogged = #{not userSessionBean.anonymousUser};
+
         function rememberAssistantThread(threadId)
         {
-          try { sessionStorage.setItem("assistantThread", threadId); }
+          try
+          {
+            sessionStorage.setItem("assistantThread", threadId);
+            sessionStorage.setItem("assistantThreadLogged", userLogged);
+          }
           catch (e) {}
         }
 
         function forgetAssistantThread()
         {
-          try { sessionStorage.removeItem("assistantThread"); }
+          try
+          {
+            sessionStorage.removeItem("assistantThread");
+            sessionStorage.removeItem("assistantThreadLogged");
+          }
           catch (e) {}
         }
 
         function restoreRememberedThread()
         {
           var threadId;
-          try { threadId = sessionStorage.getItem("assistantThread"); }
+          try
+          {
+            // the thread of a logged user is forgotten when the session ends
+            if (!userLogged)
+              if (sessionStorage.getItem("assistantThreadLogged") === "true") forgetAssistantThread();
+            threadId = sessionStorage.getItem("assistantThread");
+          }
           catch (e) { return; }
           // a thread in the URL (?threadid=) wins
           if (!threadId || /[?&]threadid=/.test(location.search)) return;
