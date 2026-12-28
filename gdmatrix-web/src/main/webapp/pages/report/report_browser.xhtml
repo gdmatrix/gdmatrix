@@ -1,72 +1,78 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="http://java.sun.com/jsf/html"
-      xmlns:ui="http://java.sun.com/jsf/facelets"
-      xmlns:sf="http://faces.santfeliu.org"
-      xmlns:p="http://primefaces.org/ui"
-      xmlns:f="http://java.sun.com/jsf/core"
-      xmlns:pe="http://primefaces.org/ui/extensions"      
-      xmlns:gdm="http://gdmatrix.org/faces">
-            
-    <sf:browser url="#{reportViewerBean.headerURL}"
-      port="#{applicationBean.defaultPort}"
-      rendered="#{reportViewerBean.headerURL != null}"
-      translator="#{userSessionBean.translator}"
-      translationGroup="#{userSessionBean.translationGroup}" />
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:sf="http://faces.santfeliu.org"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"      
+                xmlns:gdm="http://gdmatrix.org/faces">
 
-    <p:outputPanel id="dyn_form_panel" rendered="#{reportViewerBean.formRendered}" styleClass="filterPanel">
-      <!-- Flex form -->
-       
-      <h:panelGroup id="dyn_form" 
-                    styleClass="ui-fluid formgrid grid" layout="block">
-        <f:event type="postAddToView"
-                 listener="#{reportViewerBean.loadDynamicComponents}"  />
-      </h:panelGroup>
-   
-      <p:outputPanel styleClass="footer buttons text-right" rendered="#{reportViewerBean.executeButtonRendered}">
-        <p:commandButton id="default_button" value="#{reportViewerBean.executeButtonLabel == null ? webBundle.buttonExecute : reportViewerBean.executeButtonLabel}"
-                         action="#{reportViewerBean.executeReport}" ajax="true"
-                         process="dyn_form_panel"
-                         update="dyn_form @form:cnt:report_body"
-                         resetValues="false"
-                         styleClass="m-1" />        
-        <p:commandButton icon="pi pi-refresh"
-                         actionListener="#{reportViewerBean.onRefreshForm}" 
-                         title="#{objectBundle.update}"
-                         process="@this" update="dyn_form"
-                         rendered="#{reportViewerBean.isEditorUser()}"/>  
-      </p:outputPanel>
-      <p:defaultCommand target="default_button" />    
+  <sf:browser url="#{reportViewerBean.headerURL}"
+              port="#{applicationBean.defaultPort}"
+              rendered="#{reportViewerBean.headerURL != null}"
+              translator="#{userSessionBean.translator}"
+              translationGroup="#{userSessionBean.translationGroup}" />
+
+  <p:outputPanel id="dyn_form_panel" rendered="#{reportViewerBean.formRendered}" styleClass="filterPanel">
+    <!-- Flex form -->
+
+    <h:panelGroup id="dyn_form" 
+                  styleClass="ui-fluid formgrid grid" layout="block">
+      <f:event type="postAddToView"
+               listener="#{reportViewerBean.loadDynamicComponents}"  />
+    </h:panelGroup>
+
+    <p:outputPanel styleClass="footer buttons text-right" >
+      <p:commandButton id="default_button" value="#{reportViewerBean.executeButtonLabel == null ? webBundle.buttonExecute : reportViewerBean.executeButtonLabel}"
+                       action="#{reportViewerBean.executeReport}" ajax="true"
+                       process="dyn_form_panel"
+                       update="dyn_form @form:cnt:report_body"
+                       resetValues="false"
+                       styleClass="m-1"
+                       rendered="#{reportViewerBean.executeButtonRendered}" />        
+      <p:commandButton icon="pi pi-refresh"
+                       actionListener="#{reportViewerBean.onRefreshForm}" 
+                       title="#{objectBundle.update}"
+                       process="@this" update="dyn_form"
+                       rendered="#{reportViewerBean.isEditorUser()}"/>  
     </p:outputPanel>
-
-    <p:outputPanel styleClass="text-right">
-      <p:linkButton href="javascript:showPage('IDE', {'name': '#{reportViewerBean.getReportName()}', type:'template'})" 
-        rendered="#{reportViewerBean.isEditorUser() and reportViewerBean.getReportName() != null}"
-        icon="pi pi-file-edit"
-        styleClass="m-1"/>        
-      <p:linkButton href="#{reportViewerBean.printURL}" target="blank" icon="pi pi-print" 
-                    styleClass="m-1"
-                    rendered="#{reportViewerBean.printButtonRendered}"/>  
-    </p:outputPanel>
-
+    <p:defaultCommand target="default_button" />
     
-    <p:outputPanel id="report_body" styleClass="body">
-      <pe:documentViewer url="#{reportViewerBean.reportURL}" 
-                         style="height:90vh"
-                         zoom="page-width" 
-                         rendered="#{reportViewerBean.outputFormat == 'pdf'}" />        
-      <sf:browser url="#{reportViewerBean.reportURL}" rendered="#{reportViewerBean.reportURL != null and reportViewerBean.outputFormat != 'pdf'}"
-        port="#{applicationBean.defaultPort}"
-        iframe="#{reportViewerBean.showInIFrame}" width="100%" height="500px"
-        translator="#{not reportViewerBean.showInIFrame ? userSessionBean.translator : null}"
-        translationGroup="#{userSessionBean.translationGroup}" 
-        allowedHtmlTags="#{reportViewerBean.allowedHtmlTags}"
-        readTimeout="#{reportViewerBean.readTimeout}"/>
-    </p:outputPanel>
+    <p:remoteCommand name="executeReport"
+                     action="#{reportViewerBean.executeReport}"
+                     process="dyn_form_panel"
+                     update="dyn_form @form:cnt:report_body"/>
+  </p:outputPanel>
 
-    <sf:browser url="#{reportViewerBean.footerURL}"
-      port="#{applicationBean.defaultPort}"
-      rendered="#{reportViewerBean.footerURL != null}"
-      translator="#{userSessionBean.translator}"
-      translationGroup="#{userSessionBean.translationGroup}" />
-    
+  <p:outputPanel styleClass="text-right">
+    <p:linkButton href="javascript:showPage('IDE', {'name': '#{reportViewerBean.getReportName()}', type:'template'})" 
+                  rendered="#{reportViewerBean.isEditorUser() and reportViewerBean.getReportName() != null}"
+                  icon="pi pi-file-edit"
+                  styleClass="m-1"/>        
+    <p:linkButton href="#{reportViewerBean.printURL}" target="blank" icon="pi pi-print" 
+                  styleClass="m-1"
+                  rendered="#{reportViewerBean.printButtonRendered}"/>  
+  </p:outputPanel>
+
+
+  <p:outputPanel id="report_body" styleClass="body">
+    <pe:documentViewer url="#{reportViewerBean.reportURL}" 
+                       style="height:90vh"
+                       zoom="page-width" 
+                       rendered="#{reportViewerBean.outputFormat == 'pdf'}" />        
+    <sf:browser url="#{reportViewerBean.reportURL}" rendered="#{reportViewerBean.reportURL != null and reportViewerBean.outputFormat != 'pdf'}"
+                port="#{applicationBean.defaultPort}"
+                iframe="#{reportViewerBean.showInIFrame}" width="100%" height="500px"
+                translator="#{not reportViewerBean.showInIFrame ? userSessionBean.translator : null}"
+                translationGroup="#{userSessionBean.translationGroup}" 
+                allowedHtmlTags="#{reportViewerBean.allowedHtmlTags}"
+                readTimeout="#{reportViewerBean.readTimeout}"/>
+  </p:outputPanel>
+
+  <sf:browser url="#{reportViewerBean.footerURL}"
+              port="#{applicationBean.defaultPort}"
+              rendered="#{reportViewerBean.footerURL != null}"
+              translator="#{userSessionBean.translator}"
+              translationGroup="#{userSessionBean.translationGroup}" />
+
 </ui:composition>
