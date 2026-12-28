@@ -35,6 +35,7 @@ import org.matrix.news.NewView;
 import org.matrix.news.NewsFilter;
 import org.santfeliu.news.client.NewsManagerClient;
 import org.santfeliu.security.util.Credentials;
+import org.santfeliu.util.MatrixConfig;
 import org.santfeliu.webapp.modules.news.NewsModuleBean;
 
 /**
@@ -116,15 +117,39 @@ public class NewQuery extends DataQuery<NewView>
   @Override
   public List<NewView> execute()
   {          
-    NewsManagerClient client = 
-      NewsModuleBean.getPort(credentials.getUserId(), credentials.getPassword());
-    return client.findNewViewsFromCache(filter);
+    return execute(false);
   }  
   
   public int count()
   {
-    NewsManagerClient client = 
-      NewsModuleBean.getPort(credentials.getUserId(), credentials.getPassword());
-    return client.countNewsFromCache(filter);    
+    return count(false);    
   }
+  
+  public List<NewView> execute(boolean runAsAdmin)
+  {          
+    String userId = runAsAdmin ? 
+      MatrixConfig.getProperty("adminCredentials.userId") : 
+      credentials.getUserId();
+    String password = runAsAdmin ?
+      password = MatrixConfig.getProperty("adminCredentials.password") :
+      credentials.getPassword();
+    
+    NewsManagerClient client = NewsModuleBean.getPort(userId, password);
+    
+    return client.findNewViewsFromCache(filter);
+  }
+  
+  public int count(boolean runAsAdmin)
+  {
+    String userId = runAsAdmin ? 
+      MatrixConfig.getProperty("adminCredentials.userId") : 
+      credentials.getUserId();
+    String password = runAsAdmin ?
+      password = MatrixConfig.getProperty("adminCredentials.password") :
+      credentials.getPassword();
+    
+    NewsManagerClient client = NewsModuleBean.getPort(userId, password);
+    
+    return client.countNewsFromCache(filter);    
+  }  
 }
