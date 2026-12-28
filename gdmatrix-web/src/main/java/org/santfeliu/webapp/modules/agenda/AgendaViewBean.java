@@ -32,8 +32,13 @@ package org.santfeliu.webapp.modules.agenda;
 
 import com.google.gson.Gson;
 import java.io.Serializable;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -99,6 +104,9 @@ public class AgendaViewBean extends WebBean implements Serializable
 
   private EventFilter eventFilter;
   private String defaultStartDate;
+  private String startWeekendDate;
+  private String endWeekendDate;
+  private String selectedDateRange = "all";
 
   private final boolean groupedByMonth = true;
   
@@ -182,7 +190,64 @@ public class AgendaViewBean extends WebBean implements Serializable
     else
       eventFilter.setStartDateTime(defaultStartDate);    
   }
+  
+  public Date getFilterEndDate()
+  {
+    if (eventFilter.getEndDateTime() != null)
+      return TextUtils.parseInternalDate(eventFilter.getEndDateTime());
+    else
+      return null;
+  }
 
+  public void setFilterEndDate(Date filterEndDate)
+  {
+    if (filterEndDate != null)
+      eventFilter.setEndDateTime(
+        TextUtils.formatDate(filterEndDate, "yyyyMMddHHmmss")); 
+    else
+      eventFilter.setEndDateTime(null);
+  }  
+
+  public String getStartWeekendDate()
+  {
+    return startWeekendDate;
+  }
+
+  public String getEndWeekendDate()
+  {
+    return endWeekendDate;
+  }
+
+  public String getDefaultStartDate()
+  {
+    return defaultStartDate;
+  }
+  
+  public String getStartToday()
+  {
+    LocalDate today = LocalDate.now(ZoneId.systemDefault());
+    return today.atStartOfDay().format(
+      DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+  }
+  
+  public String getEndToday()
+  {
+    LocalDate today = LocalDate.now(ZoneId.systemDefault());
+    return today.atTime(LocalTime.of(23, 59, 59)).format(
+      DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+  }
+
+  public String getSelectedDateRange()
+  {
+    return selectedDateRange;
+  }
+  
+  public boolean isRenderRangeDatesButtons()
+  {
+    String renderRangeDatesButtons = getProperty("renderRangeDatesButtons");
+    return renderRangeDatesButtons == null 
+      || renderRangeDatesButtons.equalsIgnoreCase("true");
+  }
   public String getSelectedTheme()
   {
     if (eventFilter.getThemeId().size() > 1)
@@ -236,20 +301,55 @@ public class AgendaViewBean extends WebBean implements Serializable
   {
     HttpServletRequest request = (HttpServletRequest)FacesContext.
       getCurrentInstance().getExternalContext().getRequest();
-    if ("GET".equals(request.getMethod()))
-    {   
-      String eventId = request.getParameter(EventViewerBean.EVENTID_PARAMETER);
-      if (eventId != null)
+    
+    String eventId = request.getParameter(EventViewerBean.EVENTID_PARAMETER);
+    if (eventId != null)
+    {
+      return eventViewerBean.show();
+    }
+    else
+    {
+      String roomId = request.getParameter("roomid");
+      if (roomId != null)
+        eventFilter.setRoomId(roomId);
+
+      String eventTypeId = request.getParameter("eventTypeId");
+      if (eventTypeId != null && getTypeIds().contains(eventTypeId))
       {
-        return eventViewerBean.show();
+        eventFilter.getEventTypeId().clear();
+        eventFilter.getEventTypeId().add(eventTypeId);          
+      }
+      
+      selectedDateRange = request.getParameter("daterange");
+
+      String startDateTime = request.getParameter("startdatetime");
+      if (startDateTime != null)
+        eventFilter.setStartDateTime(startDateTime);
+
+      String endDateTime = request.getParameter("enddatetime");
+      if (!StringUtils.isBlank(endDateTime))
+        eventFilter.setEndDateTime(endDateTime);  
+      else if (endDateTime != null) //is ""
+        eventFilter.setEndDateTime(null);
+
+      String content = request.getParameter("content");
+      if (content != null)
+        eventFilter.setContent(content);
+
+      String themeId = request.getParameter("themeid");
+      if (themeId != null && getThemeIds().contains(themeId))   
+      {
+        eventFilter.getThemeId().clear();            
+        eventFilter.getThemeId().add(themeId); 
       }
     }
+      
     eventViewerBean.setEvent(null);
     basicSearchHelper.search();
     String template = UserSessionBean.getCurrentInstance().getTemplate();
     return "/templates/" + template + "/template.xhtml";
   }
-
+  
   public int getPageSize()
   {
     return basicSearchHelper.getPageSize();
@@ -289,7 +389,19 @@ public class AgendaViewBean extends WebBean implements Serializable
    
   public List<SelectItem> getThemes()
   {
-    return themeTypeBean.getSelectItems(getThemeIds());
+    List<SelectItem> themes = themeTypeBean.getSelectItems(getThemeIds());
+    if (themes != null)
+    {
+      String symbol = String.valueOf((char) 0x24CC);
+      for (SelectItem theme : themes)
+      {
+        if (theme != null && theme.getLabel() != null)
+        {
+          theme.setLabel(theme.getLabel().replace(symbol, ""));
+        }
+      }     
+    }
+    return themes;
   }
   
   public List<SelectItem> getLocations()
@@ -378,6 +490,22 @@ public class AgendaViewBean extends WebBean implements Serializable
     }
 
     eventFilter.setSecurityMode(SecurityMode.FILTERED);
+    
+    LocalDate today = LocalDate.now(ZoneId.systemDefault());
+    
+    LocalDate saturday = today.getDayOfWeek() == DayOfWeek.SUNDAY ? 
+      today.minusDays(1) : 
+      today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
+
+    LocalDate sunday = saturday.plusDays(1);
+
+    LocalDateTime startWeekend = saturday.atStartOfDay(); // 00:00:00
+    LocalDateTime endWeekend = sunday.atTime(LocalTime.of(23, 59, 59));
+
+    startWeekendDate = 
+      startWeekend.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+    endWeekendDate = 
+      endWeekend.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
   }
   
   //Header & footer methods
@@ -399,8 +527,8 @@ public class AgendaViewBean extends WebBean implements Serializable
     private final String summary;
     private final String startDateTime;
     private final String endDateTime;
-    private final LocalDate startLocalDate;
-    private final LocalDate endLocalDate;
+    private final LocalDateTime startLocalDate;
+    private final LocalDateTime endLocalDate;
     private String location = "";
     private String themes = "";
 
@@ -413,8 +541,8 @@ public class AgendaViewBean extends WebBean implements Serializable
       this.startDateTime = eventView.getStartDateTime();
       this.endDateTime = eventView.getEndDateTime();
       DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-      startLocalDate = LocalDate.parse(startDateTime, format);
-      endLocalDate = LocalDate.parse(endDateTime, format);
+      startLocalDate = LocalDateTime.parse(startDateTime, format);
+      endLocalDate = LocalDateTime.parse(endDateTime, format);
       if (!eventView.getPlaces().isEmpty())
       {
         for (EventPlaceView eventPlaceView : eventView.getPlaces())
@@ -465,12 +593,12 @@ public class AgendaViewBean extends WebBean implements Serializable
       return endDateTime;
     }
 
-    public LocalDate getStartLocalDate()
+    public LocalDateTime getStartLocalDate()
     {
       return startLocalDate;
     }
 
-    public LocalDate getEndLocalDate()
+    public LocalDateTime getEndLocalDate()
     {
       return endLocalDate;
     }
@@ -520,8 +648,8 @@ public class AgendaViewBean extends WebBean implements Serializable
     if (current.getStartLocalDate() == null || previous.getStartLocalDate() == null)
       return false;
     
-    LocalDate currentStartDate = current.getStartLocalDate();
-    LocalDate previousStartDate = previous.getStartLocalDate();
+    LocalDateTime currentStartDate = current.getStartLocalDate();
+    LocalDateTime previousStartDate = previous.getStartLocalDate();
 
     return !currentStartDate.getMonth().equals(previousStartDate.getMonth())
       || currentStartDate.getYear() != previousStartDate.getYear();

@@ -39,41 +39,70 @@
 }
 
 /* Date Badge */
-.date-badge
-{
+.date-badge {
   background-color: var(--primary-tint);
   color: var(--primary-700);
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 5rem;
+  min-height: 5.25rem;
   border-radius: var(--border-radius);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  overflow: hidden;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.date-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  padding: 0.45rem 0.25rem 0.35rem;
+  gap: 0.1rem;
 }
 
-.date-day
-{
-  font-size: 1.5rem;
-  font-weight: 800;
+.date-weekday {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   line-height: 1;
 }
 
-.date-month
-{
-  font-size: 0.8rem;
+.date-day {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.date-month-year {
+  font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
-  margin: 0;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-.date-year
+.date-time {
+  background-color: var(--primary-700);
+  color: #ffffff;
+  padding: 0.3rem 0.25rem;
+  font-size: 0.725rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  line-height: 1;
+}
+
+.date-time i
 {
-  margin: 0;
 }
-
 /* Content */
 .event-date
 {
@@ -142,6 +171,15 @@
   color: var(--text-color-secondary);
   font-size: var(--font-size-base, 1rem);
   line-height: 1.4;  
+  text-align: right;
+  align-items: end;  
+}
+
+.event-meta .ui-button
+{
+  margin-top: 2px;
+  min-width: 6rem;
+  width: 40%;
 }
 
 .event-location
@@ -245,14 +283,43 @@ body .agenda-datatable.ui-datatable tbody tr > td
 /* --- Header layout with main search bar --- */
 .filter-card-header 
 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.2rem;
-    gap: 1.2rem;
-    cursor: pointer;
-    user-select: none;
-    list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  gap: 1.2rem;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.filter-card .ui-buttonset > .ui-linkbutton 
+{
+  flex: 1 1 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none; 
+}
+
+.filter-card .ui-buttonset > .ui-linkbutton:first-child {
+  border-top-left-radius: var(--fl-radius-pill); 
+  border-bottom-left-radius: var(--fl-radius-pill);
+}
+
+.filter-card .ui-buttonset > .ui-linkbutton:last-child 
+{
+  border-top-right-radius: var(--fl-radius-pill);
+  border-bottom-right-radius: var(--fl-radius-pill);
+}
+
+.filter-card .ui-buttonset > .ui-button + .ui-button 
+{
+  border-left: 0;
+}
+
+.filter-card .ui-buttonset .active 
+{
+  background: var(--primary-700);
 }
 
 /* Main search input box inside summary */
@@ -413,6 +480,7 @@ body .ui-paginator .ui-paginator-prev:hover
   border-color: var(--surface-border);
   color: var(--primary-color);
 }
+
 
 /* --- Inputs Overrides --- */
 body .ui-selectonemenu-panel 

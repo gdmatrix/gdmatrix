@@ -31,18 +31,27 @@
           </span>            
         </div>
         
-        <div class="event-meta">
-          <p:tag styleClass="card-category" value="#{eventViewerBean.eventType}"></p:tag>
+      
+        
+        <div class="event-meta"> 
           
-          <time><i class="pi pi-clock px-2" aria-hidden="true"></i>
+          <p:linkButton href="/web/#{userSessionBean.selectedMenuItem.mid}" value="#{agendaBundle.eventView_back}"
+             onclick="return showPage('Node', {mid: '#{userSessionBean.selectedMenuItem.mid}'});" >
+          </p:linkButton>  
+          
+          <div class="event-category">#{eventViewerBean.eventType}</div>
+          
+          <time>
+            <i class="pi pi-clock px-2" aria-hidden="true"></i>
             <h:outputText value="#{eventViewerBean.startLocalDate}">
               <f:convertDateTime type="localDate" pattern="HH:mm" locale="ca" />
             </h:outputText>          
           </time>
-          
-          <address>
-            <i class="pi pi-map-marker px-2" aria-hidden="true"></i>#{eventViewerBean.places[0].description}
-          </address>
+          <ui:fragment rendered="#{not empty eventViewerBean.places}">
+            <address>
+              <i class="pi pi-map-marker px-2" aria-hidden="true"></i>#{eventViewerBean.places[0].description}
+            </address>
+          </ui:fragment>
         </div>    
       </div>
 
@@ -55,12 +64,14 @@
       </ui:fragment>
 
       <ui:fragment rendered="#{eventViewerBean.event.detail == null}">
-        <h:outputText value="#{eventViewerBean.event.description}" escape="false" /> 
+        <h:outputText value="#{eventViewerBean.event.description}" escape="false" 
+                      style="white-space: pre-line;" /> 
       </ui:fragment>
       <div>
-        <h:outputText value="#{eventViewerBean.event.detail}" escape="false" />       
+        <h:outputText value="#{eventViewerBean.event.detail}" escape="false" 
+                      style="white-space: pre-line;"/>       
       </div> 
-      
+       
       <ul>
       <ui:repeat var="doc" value="#{eventViewerBean.documents}">
         <li>
@@ -74,6 +85,7 @@
     </div>
 
     <gdm:saveBean value="eventViewerBean" /> 
+    <gdm:saveBean value="agendaViewBean" /> 
 
     <script>
       controlNavigationHistory({

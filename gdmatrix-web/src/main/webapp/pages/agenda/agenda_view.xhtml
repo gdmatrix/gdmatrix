@@ -51,6 +51,35 @@
                   update="agenda-events-wrapper" process="nameInput" />
           </p:inputText>
         </div>
+              
+        <h:panelGroup styleClass="ui-buttonset" rendered="#{agendaViewBean.renderRangeDatesButtons}"> 
+          <p:linkButton href="/web/#{userSessionBean.selectedMenuItem.mid}"
+                  onclick="return showPage('Node', {mid: '#{userSessionBean.selectedMenuItem.mid}', 
+                            startdatetime: '#{agendaViewBean.startToday}', 
+                            enddatetime: '#{agendaViewBean.endToday}', 
+                            daterange: 'today'});" 
+                  value="#{agendaBundle.agendaView_today}"
+                  styleClass="#{agendaViewBean.selectedDateRange} #{agendaViewBean.selectedDateRange == 'today'} #{agendaViewBean.selectedDateRange == 'today' ? 'active' : ''}">
+          </p:linkButton>       
+
+          <p:linkButton href="/web/#{userSessionBean.selectedMenuItem.mid}"
+                  onclick="return showPage('Node', {mid: '#{userSessionBean.selectedMenuItem.mid}', 
+                            startdatetime: '#{agendaViewBean.startWeekendDate}', 
+                            enddatetime: '#{agendaViewBean.endWeekendDate}', 
+                            daterange: 'weekend'});" 
+                  value="#{agendaBundle.agendaView_weekend}"
+                  styleClass="#{agendaViewBean.selectedDateRange == 'weekend' ? 'active' : ''}">
+          </p:linkButton>   
+
+          <p:linkButton href="/web/#{userSessionBean.selectedMenuItem.mid}"
+                  onclick="return showPage('Node', {mid: '#{userSessionBean.selectedMenuItem.mid}', 
+                            startdatetime: '#{agendaViewBean.defaultStartDate}', 
+                            enddatetime: '', 
+                            daterange: 'all'});" 
+                  value="#{agendaBundle.agendaView_allDays}" 
+                  styleClass="#{agendaViewBean.selectedDateRange == 'all' or empty agendaViewBean.selectedDateRange ? 'active' : ''}">
+          </p:linkButton>   
+        </h:panelGroup>
 
         <!-- Toggle Action -->
         <div class="filter-toggle-btn">
@@ -74,6 +103,15 @@
                         showIcon="true" 
                         placeholder="dd/mm/aaaa" />
         </div>
+        
+        <div class="filter-group">
+          <label for="endDate" class="filter-label">#{agendaBundle.agendaView_endDate}</label>
+          <p:datePicker id="endDate" 
+                        value="#{agendaViewBean.filterEndDate}" 
+                        pattern="dd/MM/yyyy" 
+                        showIcon="true" 
+                        placeholder="dd/mm/aaaa" />
+        </div>        
 
         <!-- Theme Filter -->
         <div class="filter-group">
@@ -134,6 +172,8 @@
                      rows="#{agendaViewBean.pageSize}"
                      paginator="true"
                      paginatorPosition="bottom"
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                     currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"                     
                      styleClass="agenda-datatable ui-datatable-noborder">
 
           <p:column>
@@ -152,6 +192,11 @@
                      aria-label="#{event.summary}, #{event.startDateTime}, #{event.location}">
 
               <div class="date-badge" aria-hidden="true">
+                  <span class="date-weekday">
+                    <h:outputText value="#{event.startLocalDate}">
+                      <f:convertDateTime type="localDate" pattern="EEE" locale="ca" />
+                    </h:outputText>
+                  </span>                    
                 <span class="date-day">
                   <h:outputText value="#{event.startLocalDate}">
                     <f:convertDateTime type="localDate" pattern="d" />
@@ -193,7 +238,8 @@
                     rows="#{agendaViewBean.pageSize}"
                     paginator="true" lazy="true"
                     paginatorPosition="bottom"
-                    paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                    currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"                            
                     layout="list"
                     styleClass="agenda-dataview">
 
@@ -201,35 +247,53 @@
             <article class="event-card" tabindex="0" 
                      aria-label="#{event.summary}, #{event.startDateTime}, at #{event.location}">
 
-              <div class="date-badge" aria-hidden="true">
+            <div class="date-badge" aria-hidden="true">
+
+              <div class="date-body">
+                <span class="date-weekday">
+                  <h:outputText value="#{event.startLocalDate}">
+                    <f:convertDateTime type="localDate" pattern="EEE" locale="ca" />
+                  </h:outputText>
+                </span>                  
                 <span class="date-day">
                   <h:outputText value="#{event.startLocalDate}">
                     <f:convertDateTime type="localDate" pattern="d" />
                   </h:outputText>
                 </span>
-                <span class="date-month">
+                <span class="date-month-year">
                   <h:outputText value="#{event.startLocalDate}">
-                    <f:convertDateTime type="localDate" pattern="MMM" locale="ca" />
+                    <f:convertDateTime type="localDate" pattern="MMM yyyy" locale="ca" />
                   </h:outputText>
                 </span>
-                <span class="date-year">
+              </div>
+              <div class="date-time">
+                <i class="pi pi-clock text-sm" aria-hidden="true"></i>
+                <span>
                   <h:outputText value="#{event.startLocalDate}">
-                    <f:convertDateTime type="localDate" pattern="yyyy" locale="ca" />
+                    <f:convertDateTime type="localDateTime" pattern="HH:mm" />
                   </h:outputText>
-                </span>            
+                </span>
               </div>
 
+            </div>
+              
               <!-- Event Details -->
               <div class="event-details">
+                
                 <span class="event-category">#{event.eventTypeName}</span>
-                <p:commandLink action="#{eventViewerBean.show}" process="@this" update="@form:cnt">
+                                
+                <p:link href="/web/#{userSessionBean.selectedMenuItem.mid}"
+                        onclick="return showPage('Node', {mid: '#{userSessionBean.selectedMenuItem.mid}', 'eventid': '#{event.eventId}'});" >
                   <h2 class="event-title">#{event.summary}</h2>
                   <f:param name="eventid" value="#{event.eventId}" />
-                </p:commandLink>
-                <div class="event-location">
-                  <i class="pi pi-map-marker" aria-hidden="true"></i>
-                  <span>#{event.location}</span>
-                </div>
+                </p:link>
+                
+                <ui:fragment rendered="#{not empty event.location}">
+                  <div class="event-location">
+                    <i class="pi pi-map-marker" aria-hidden="true"></i>
+                    <span>#{event.location}</span>
+                  </div>
+                </ui:fragment>
               </div>
             </article>
           </p:dataViewListItem>
@@ -251,6 +315,7 @@
   </section>
 
   <gdm:saveBean value="agendaViewBean" />   
+  <gdm:saveBean value="eventViewerBean" />  
   
   <script>
     controlNavigationHistory({
