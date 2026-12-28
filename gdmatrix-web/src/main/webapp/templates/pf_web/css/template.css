@@ -296,6 +296,13 @@ body
   overflow: auto;
 }
 
+/* pages that fill the window: their components scroll, not the page */
+.content_footer.minimal .app_content > div,
+.content_footer.none .app_content > div
+{
+  min-height: 0;
+}
+
 .content_footer.none .app_footer
 {
   display: none;
