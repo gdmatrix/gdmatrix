@@ -451,6 +451,11 @@ body .ui-selectbooleanbutton.ui-state-active,body .ui-selectonebutton>.ui-button
   border-color:var(--primary-color);
   color:var(--primary-color-text)
 }
+/* the focus is also visible on a button that is on */
+body .ui-selectbooleanbutton.ui-state-active.ui-state-focus,body .ui-selectonebutton>.ui-button.ui-state-active.ui-state-focus,body .ui-selectmanybutton>.ui-button.ui-state-active.ui-state-focus{
+  box-shadow:var(--focus-ring), var(--fl-shadow-button)
+}
+
 body .ui-selectbooleanbutton.ui-state-active .ui-icon,body .ui-selectonebutton>.ui-button.ui-state-active .ui-icon,body .ui-selectmanybutton>.ui-button.ui-state-active .ui-icon{
   color:var(--primary-color-text)
 }
@@ -2896,9 +2901,11 @@ body .ui-autocomplete .ui-autocomplete-dropdown{
   width:2.357rem;
   right:auto;
   border-top-left-radius:0;
-  border-bottom-left-radius:0;
-  border-top-right-radius: var(--border-radius); /* attached to the field: same radius as it */
-  border-bottom-right-radius: var(--border-radius)
+  border-bottom-left-radius:0
+}
+body .ui-inputgroup>.ui-autocomplete:not(:last-child)>.ui-autocomplete-dropdown{
+  border-top-right-radius:0;
+  border-bottom-right-radius:0
 }
 body .ui-autocomplete .ui-autocomplete-dropdown .ui-button-text{
   padding:var(--fl-control-padding-y) 0
@@ -3562,9 +3569,7 @@ body .ui-datepicker.ui-datepicker-multi{
 body .ui-calendar .ui-button.ui-button-icon-only{
   width:2.357rem;
   border-top-left-radius:0;
-  border-bottom-left-radius:0;
-  border-top-right-radius: var(--border-radius); /* attached to the field: same radius as it */
-  border-bottom-right-radius: var(--border-radius)
+  border-bottom-left-radius:0
 }
 body .ui-calendar .ui-button.ui-button-icon-only .ui-icon-calendar{
   font-family:"primeicons" !important;
@@ -3576,6 +3581,9 @@ body .ui-calendar .ui-button.ui-button-icon-only .ui-icon-calendar{
 body .ui-calendar .ui-button.ui-button-icon-only .ui-icon-calendar:before{
   content:""
 }
+body .ui-calendar.ui-trigger-calendar{
+  display:inline-flex /* field and button with the same height */
+}
 body .ui-calendar.ui-trigger-calendar input.hasDatepicker{
   border-top-right-radius:0;
   border-bottom-right-radius:0
@@ -3585,15 +3593,12 @@ body .ui-fluid .ui-trigger-calendar input.hasDatepicker{
   padding-right:0
 }
 body .ui-fluid .ui-trigger-calendar .ui-datepicker-trigger.ui-button{
-  position:absolute;
-  right:-2.357rem;
+  position:relative;
+  right:0;
   width:2.357rem
 }
 body .ui-fluid .ui-trigger-calendar .ui-datepicker-trigger.ui-button .ui-button-text{
   padding:var(--fl-control-padding-y) 0
-}
-body .ui-fluid .p-datepicker .ui-datepicker-trigger.ui-button{
-  right:0
 }
 body .ui-inplace .ui-inplace-display{
   padding:var(--fl-control-padding-y) .5rem;
@@ -3777,7 +3782,30 @@ body .ui-inputgroup .ui-float-label:last-child input,body .ui-inputgroup .ui-flo
 body .ui-inputgroup>.ui-widget,body .ui-inputgroup>.ui-float-label>.ui-widget{
   border-radius:0
 }
-/* the button that closes (or opens) the group ends in a pill, button or link; fields and addons keep their radius */
+/* buttons attached to a field: as tall as the field with its outline, and with its radius */
+body .ui-calendar .ui-datepicker-trigger,body .ui-autocomplete .ui-autocomplete-dropdown,body .ui-inputgroup:has(.ui-inputfield)>.ui-button{
+  flex-shrink:0;
+  --fl-radius-button:var(--border-radius);
+  --fl-shadow-button:0 0 0 1px var(--primary-color);
+  --fl-shadow-button-hover:0 0 0 1px var(--fl-primary-hover)
+}
+/* a toggle button that is off keeps the outline of the field */
+body .ui-inputgroup>.ui-selectbooleanbutton:not(.ui-state-active){
+  --fl-shadow-button:var(--fl-input-shadow);
+  --fl-shadow-button-hover:var(--fl-input-shadow-hover)
+}
+body .ui-inputgroup>.ui-inputfield{
+  min-width:0 /* the field shrinks, not its buttons */
+}
+body .ui-inputgroup>.ui-selectonemenu:first-child{
+  border-top-left-radius:var(--border-radius);
+  border-bottom-left-radius:var(--border-radius)
+}
+body .ui-inputgroup>.ui-selectonemenu:last-child,body .ui-inputgroup>.ui-selectonemenu:last-child>.ui-selectonemenu-trigger{
+  border-top-right-radius:var(--border-radius);
+  border-bottom-right-radius:var(--border-radius)
+}
+/* the button that opens or closes the group, button or link: a pill, or the radius of the field if there is one */
 body .ui-inputgroup>.ui-button:last-child{
   border-top-right-radius:var(--fl-radius-button);
   border-bottom-right-radius:var(--fl-radius-button)
