@@ -720,7 +720,6 @@ body.asst-full .assistant-bar
   background: var(--ab-surface, var(--surface-0)) !important;
   border: var(--ab-border, 1px solid var(--surface-border)) !important;
   box-shadow: var(--ab-elevation, none) !important;
-  border-radius: var(--border-radius) !important;
   min-width: 220px;
 }
 
