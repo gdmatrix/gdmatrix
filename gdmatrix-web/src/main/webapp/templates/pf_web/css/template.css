@@ -77,6 +77,7 @@
   --ide-header-border: none;
   --ide-header-radius: var(--radius-lg); /* rounded band, concentric with its buttons */
   --ide-header-margin: 0.5rem;           /* aligned with the editor */
+  --ide-body-position: relative; /* the document panel under the header */
 
   /* Shadows, focus */
   --box-shadow: 0 20px 48px rgba(16, 24, 40, 0.16), 0 6px 14px rgba(16, 24, 40, 0.07), 0 0 0 1px rgba(16, 24, 40, 0.06); /* floating panels: drawers */
@@ -1250,6 +1251,57 @@ body.asst-min:not(.asst-off) .content_footer:not(.minimal) .app_footer
 {
   from {opacity:0;}
   to {opacity:1;}
+}
+
+/* ======================================================================== */
+/* IDE (its own styles are in ide.css) */
+/* ======================================================================== */
+
+.app_body .ide_body .header
+{
+  container-type: inline-size;
+}
+
+/* Only small screens (mobile) */
+@media only screen and (max-width: 768px)
+{
+  /* floating documents panel: a whole card, aligned with the header and the editor */
+  .app_body .ui-panel.docs_panel
+  {
+    inset: 0.5rem 0.5rem 0.5rem auto;
+    max-width: calc(100% - 1rem);
+    box-shadow: var(--header-shadow);
+  }
+
+  .app_body .ide_body .header .name
+  {
+    flex-grow: 0; /* the field keeps its width */
+  }
+}
+
+/* three lines: type, name and buttons; the limit follows the font size */
+@container (max-width: 38.5rem)
+{
+  .app_body .ide_body .header > div
+  {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .app_body .ide_body .header .name
+  {
+    flex-basis: 75%; /* send the buttons to the next line */
+  }
+
+  .app_body .ide_body .header .name .ui-inputfield
+  {
+    width: auto; /* the field keeps its width */
+  }
+
+  .app_body .ide_body .header .ui-splitbutton
+  {
+    margin-left: 0 !important; /* align with the labels */
+  }
 }
 
 /* ======================================================================== */
