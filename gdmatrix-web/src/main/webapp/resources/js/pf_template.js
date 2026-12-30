@@ -1194,20 +1194,19 @@ function loadNodeCss(baseUrl, urls)
 {
   if (urls instanceof Array)
   {
-    const head = document.getElementsByTagName("head")[0];
+    const head = document.head;
+    const links = [...head.querySelectorAll("link[title=nodecss]")];
 
-    var links = [...head.querySelectorAll("link")];
-    for (var link of links)
-    {
-      if (link.title === "nodecss")
-      {
-        head.removeChild(link);
-      }
-    }
+    // keep the links shared with the previous page.
+    let keep = 0;
+    while (keep < links.length && keep < urls.length &&
+      links[keep].getAttribute("href") === baseUrl + urls[keep]) keep++;
 
-    for (var url of urls)
+    links.slice(keep).forEach(link => link.remove());
+
+    for (const url of urls.slice(keep))
     {
-      link = document.createElement("link");
+      const link = document.createElement("link");
       link.type = "text/css";
       link.rel = "stylesheet";
       link.href = baseUrl + url;
