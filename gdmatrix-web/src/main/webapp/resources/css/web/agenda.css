@@ -291,11 +291,17 @@ body .agenda-datatable.ui-datatable tbody tr > td
   cursor: pointer;
   user-select: none;
   list-style: none;
+  flex-wrap: wrap;
 }
+
+.filter-card .ui-buttonset 
+{ 
+  display: flex; 
+}  
 
 .filter-card .ui-buttonset > .ui-linkbutton 
 {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   margin: 0;
   border-radius: 0;
   box-shadow: none; 
@@ -326,7 +332,7 @@ body .agenda-datatable.ui-datatable tbody tr > td
 .search-main-group 
 {
     position: relative;
-    flex: 1;
+    flex: 1 1 12rem; 
     display: flex;
     align-items: center;
 }
