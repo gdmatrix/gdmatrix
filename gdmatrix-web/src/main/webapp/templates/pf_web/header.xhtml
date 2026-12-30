@@ -182,8 +182,8 @@
                   aria-controls="mainform:login_sb" aria-expanded="false"
                   onmousedown="event.preventDefault()"
                   onclick="toggleHeaderSheet('login_panel', event); enableUserPassButton(); return false;">
-            <svg class="header_icon" aria-hidden="true">
-              <use href="/documents/6586293/usericon.svg#usericon"/>
+            <svg class="header_icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#{request.contextPath}/templates/pf_web/images/user.svg#icon"/>
             </svg>
           </button>
         </ui:fragment>
@@ -209,8 +209,8 @@
                 aria-controls="mainform:config_sb" aria-expanded="false"
                 onmousedown="event.preventDefault()"
                 onclick="return toggleHeaderSheet('config_panel', event);">
-          <svg class="header_icon" aria-hidden="true">
-            <use href="/documents/6584153/settingsicon.svg#settingsicon"/>
+          <svg class="header_icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#{request.contextPath}/templates/pf_web/images/settings.svg#icon"/>
           </svg>
         </button>
 
@@ -218,9 +218,9 @@
                 class="header_icon_button assistant_button"
                 title="#{assistantBundle.assistant}" aria-label="#{assistantBundle.assistant}" aria-pressed="true"
                 onclick="animateAssistantButton(this); toggleAssistantVisibility(event)">
-          <svg class="header_icon" aria-hidden="true">
-            <use class="icon_on" href="/documents/6584160/chaboxonicon.svg#chatboxonicon"/>
-            <use class="icon_off" href="/documents/6584159/chatboxofficon.svg#chatboxofficon"/>
+          <svg class="header_icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use class="icon_on" href="#{request.contextPath}/templates/pf_web/images/assistant_on.svg#icon"/>
+            <use class="icon_off" href="#{request.contextPath}/templates/pf_web/images/assistant_off.svg#icon"/>
           </svg>
         </button>
       </div>
