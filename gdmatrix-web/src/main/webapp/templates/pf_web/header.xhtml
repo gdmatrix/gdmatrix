@@ -26,19 +26,11 @@
                     pt:aria-controls="main_menu_panel" pt:aria-expanded="false" />
         </div>
 
-        <!-- logo: SVG sprite with the shield and the text as separate symbols,
-             painted in template.css; logo_compact replaces logo_full in compact mode -->
-        <a href="#{userSessionBean.selectedMenuItem.properties.homeUrl}" class="logo"
-           aria-label="Ajuntament de Sant Feliu de Llobregat">
-          <svg class="logo_full" viewBox="0 0 37.192671 16.899341" aria-hidden="true">
-            <use class="logo_escut" href="/documents/6612405/Escut_ajuntament_no.svg#escut"/>
-            <use class="logo_text" href="/documents/6612405/Escut_ajuntament_no.svg#text"/>
-          </svg>
-          <svg class="logo_compact" viewBox="0 0 267.40725 62.506381" aria-hidden="true">
-            <use class="logo_escut" href="/documents/6612405/Escut_ajuntament_no.svg#escut_small"/>
-            <use class="logo_text" href="/documents/6612405/Escut_ajuntament_no.svg#text_small"/>
-          </svg>
-        </a>
+        <!-- logo painted by the CSS of the root node -->
+        <a href="#{userSessionBean.selectedMenuItem.properties.homeUrl}"
+           class="logo"
+           aria-label="#{empty userSessionBean.selectedMenuItem.properties.siteName ?
+                        webBundle.home : userSessionBean.selectedMenuItem.properties.siteName}"></a>
       </div>
 
       <div id="main_menu_panel" class="main_menu_panel dialog_panel">

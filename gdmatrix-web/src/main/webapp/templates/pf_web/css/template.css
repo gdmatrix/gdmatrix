@@ -34,14 +34,16 @@
   --header-radius: var(--radius-lg); /* pill and sheet card; the card radius for now, kept apart to change it on its own */
   --header-shadow: 0 10px 30px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(16, 24, 40, 0.04); /* no ring: soft, shifted downwards */
   --sheet-shadow: 0 20px 44px rgba(16, 24, 40, 0.18), 0 4px 12px rgba(16, 24, 40, 0.08); /* header and sheet card while a tab or a panel is open: stronger */
-  --header-band:
-    url(/documents/6614262/Header_floral_detall.png) center / cover no-repeat,
-    var(--primary-700);                         /* shown while the image loads */
+  --header-band: var(--primary-color); /* the image is set in the CSS of the root node */
   --header-band-top: 60%; /* the band starts at 60% of the header */
 
   /* Header logo */
+  /* mask, background and ratio are set in the CSS of the root node */
+  --logo-mask: none;
+  --logo-background: none;
+  --logo-ratio: auto;
   --logo-height: 62px;
-  --logo-height-compact: 36px; /* compact logo (logo_compact) */
+  --logo-height-compact: 36px; /* in compact mode */
   --logo-separator: 1px solid var(--surface-border); /* vertical line after the logo */
   --logo-separator-gap: 32px; /* logo to line, line to menu and menu to toolbar */
   --logo-margin-left: calc(var(--logo-separator-gap) - var(--header-padding-start)); /* computed: the logo is centered between the edge and the separator */
@@ -436,37 +438,23 @@ body.page-full .content_assistant
   display: none;
 }
 
-/* Logo: SVG sprite containing two logo variations, each with the shield and text as separate components. */
+/* Logo: the mask gives the shape and the background the colors. */
 .logo
 {
-  display: flex;
-  align-items: center;
   height: var(--logo-height);
+  aspect-ratio: var(--logo-ratio);
   margin-left: var(--logo-margin-left);
   flex-shrink: 0;
   align-self: center;
 }
 
-.logo svg
+.logo::before
 {
+  content: "";
   display: block;
   height: 100%;
-  width: auto;
-}
-
-.logo .logo_compact
-{
-  display: none;
-}
-
-.logo .logo_escut
-{
-  fill: var(--primary-color);
-}
-
-.logo .logo_text
-{
-  fill: var(--text-color);
+  background: var(--logo-background);
+  mask: var(--logo-mask) center / contain no-repeat;
 }
 
 .user_toolbar
@@ -1482,16 +1470,6 @@ body.asst-min:not(.asst-off) .content_footer:not(.minimal) .app_footer
 :where(.menu-compact) .logo
 {
   height: var(--logo-height-compact);
-}
-
-:where(.menu-compact) .logo .logo_full
-{
-  display: none;
-}
-
-:where(.menu-compact) .logo .logo_compact
-{
-  display: block;
 }
 
 :where(.menu-compact) .app_menubar
