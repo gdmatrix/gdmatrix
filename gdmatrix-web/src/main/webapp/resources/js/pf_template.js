@@ -127,7 +127,11 @@ function controlNavigationHistory(pageState)
   {
     if (pageState.url !== document.location.pathname + document.location.search)
     {
-      window.history.pushState(pageState, null, pageState.url);
+      // on a full page load the browser has already added the entry, update the URL.
+      if (document.readyState === "complete")
+        window.history.pushState(pageState, null, pageState.url);
+      else
+        window.history.replaceState(pageState, null, pageState.url);
     }
   }
   document.title = `${pageState.title}`;
