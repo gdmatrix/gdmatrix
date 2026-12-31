@@ -87,8 +87,7 @@ body .procedure_view .ui-panel-content
 {
   .ui-panel.procedure_view
   {
-    top:0;
-    bottom: 0;
+    position: absolute;
     z-index: 10 !important;
     background: var(--surface-0);
     overflow:auto;
