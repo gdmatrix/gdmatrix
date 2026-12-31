@@ -100,11 +100,12 @@
             <p:outputPanel rendered="#{row.online}" layout="inline"><i class="fa fa-computer-mouse text-xl"></i></p:outputPanel>    
           </p:column>
 
-          <p:column class="col-12">
+          <p:column class="col-12">           
             <p:commandLink action="#{procedureListBean.view(row.id)}" 
-                           process="@this" update="@form:cnt:procedure_view result_table">
+                           process="@this" update="@form:cnt:procedure_view result_table" 
+                           pt:href="/web/#{userSessionBean.selectedMenuItem.mid}?caseid=#{row.id}">
               <h:outputText value="#{row.title}" />
-            </p:commandLink>
+            </p:commandLink>            
             <p:outputPanel class="period my-2" rendered="#{not empty row.startDate}"><h:outputText value="Del #{row.userStartDate} al #{row.userEndDate}" /></p:outputPanel>
           </p:column>
 
@@ -187,6 +188,13 @@
 
 
           </f:facet>
+        
+          <script>
+            controlNavigationHistory({
+              url : "/web/#{userSessionBean.selectedMenuItem.mid}#{not empty procedureListBean.procedure.id ? '?caseid='.concat(procedureListBean.procedure.id) : ''}",
+              title : "#{userSessionBean.selectedMenuItem.label}"
+            });
+          </script>          
 
         </p:panel>  
 
@@ -197,11 +205,6 @@
 
   <gdm:saveBean value="procedureListBean" /> 
 
-  <script>
-    controlNavigationHistory({
-      url : "/go.faces?xmid=#{userSessionBean.selectedMenuItem.mid}",
-      title : "#{userSessionBean.selectedMenuItem.label}"
-    });
-  </script>      
+  
 
 </ui:composition>

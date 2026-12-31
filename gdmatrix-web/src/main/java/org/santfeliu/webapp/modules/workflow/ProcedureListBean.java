@@ -329,23 +329,22 @@ public class ProcedureListBean extends WebBean implements Serializable
     
     
     String template = UserSessionBean.getCurrentInstance().getTemplate();
-    search();
+
     HttpServletRequest request = (HttpServletRequest)FacesContext.
       getCurrentInstance().getExternalContext().getRequest();
-    if ("GET".equals(request.getMethod()))
+
+    String procedureId = request.getParameter("oid");
+    if (procedureId == null)
+      procedureId = request.getParameter("caseid"); //Backward compatibility
+    if (procedureId != null)
     {
-      String procedureId = request.getParameter("oid");
-      if (procedureId != null)
-      {
-        search(procedureId);
-        if (rows != null && !rows.isEmpty())
-          view(procedureId);
-      }
-      else
-        search();
+      search(procedureId);
+      if (rows != null && !rows.isEmpty())
+        view(procedureId);
     }
     else
       search();
+   
     return "/templates/" + template + "/template.xhtml";
   }
 
