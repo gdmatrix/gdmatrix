@@ -240,16 +240,14 @@ public class LDAPConnector
       env.put(Context.PROVIDER_URL, url);
       try
       {
-        context = new InitialLdapContext(env, null);
+        return new InitialLdapContext(env, null);
       }
       catch (Exception ex)
       {
         exception = ex;
       }
     }
-    if (context == null) throw exception;
-    
-    return context;
+    throw exception;
   }
 
   public static void main(String[] args)
